@@ -4494,3 +4494,107 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Inception phase complete. Transition to Construction, unit U0, Functional Design.
 
 ---
+
+## Inception Pull Request Opened (#78); Construction Begins With U0 Functional Design Plan
+**Timestamp**: 2026-11-22T10:35:00Z
+**User Input**: (none new; continuation after the owner's "approved" for Units Generation, logged above)
+**AI Response**: "Opened pull request 78 from security/pentest-inception targeting docs/release-1.4.0-record (stacked on PR 77, owner's Q2 = B), documents only, with a body that states what it contains and does not do and that the real-data scan was clean. The session's PR bar had already bound it. Its monitor shows auto-fix off; per the standing note that auto-fix is refused for pull requests authored by the agent account, no attempt was made, and the owner can switch it on in the pull request panel. Checks were not yet reported. Started the CONSTRUCTION PHASE on branch security/pentest-u0-evidence-core (from the inception branch): loaded functional-design.md and wrote aidlc-docs/construction/plans/pentest-u0-evidence-core-functional-design-plan.md with twelve decisions made and explained (record shape, identifiers, state moves, the evidence rule, fix tracking, the owner-notified date, the validator, the suite-binding interface, the funnel, leak-check detectors, leak-check discipline including the two modes, error handling and atomic save) and two questions: Q1 how severity is decided (recommended: a written two-axis table of attacker capability against what the attacker needs first; alternatives CVSS 4.0 vectors or plain judgement) and Q2 who fills the local leak-check literals file (recommended: B, I create it from the values I already use in my pre-push scan, in one git-ignored file never printed or committed; alternatives A the owner fills it, C shapes only). Noted for the U0 code plan: uv is not installed on this machine (Python 3.12.14 and pip are), so creating uv.lock like the other units needs uv installed into a project virtual environment, a download that will be stated to the owner first. Real-data scan clean. Nothing was built, downloaded or run, and no target was touched."
+**Context**: Construction, U0 Evidence core, Functional Design, Part 1 (plan and questions), awaiting answers.
+
+---
+
+## U0 Functional Design Questions Answered
+**Timestamp**: 2026-11-22T11:19:13Z
+**User Input**: "done"
+**AI Response**: "Read the two answers in pentest-u0-evidence-core-functional-design-plan.md: Q1 A, Q2 B. Each is a single letter; neither is combined, conditional or contradictory, so no follow-up questions. Q1 A: severity is decided by a written two-axis table (what the attacker ends up able to do against what the attacker needs first) giving informational, low, medium, high or critical; the table is printed in the report; a finding that does not fit is rated by hand with the reason recorded. Q2 B: I create the local leak-check literals file from the values my pre-push scan already uses; one git-ignored file on this machine; never printed, committed or sent anywhere; the owner may then add or remove lines. Creating the file belongs to U0 Code Generation (the ignore rule is added first), not to this design stage. Proceeding to generate the three Functional Design artifacts."
+**Context**: Construction, U0 Evidence core, Functional Design, Part 1 complete, starting Part 2 (artifact generation).
+
+---
+
+## U0 Functional Design Artifacts Generated; Approval Requested
+**Timestamp**: 2026-11-22T11:23:23Z
+**User Input**: (none new; continuation after "done", logged above)
+**AI Response**: "Generated the three Functional Design artifacts for U0 Evidence core in aidlc-docs/construction/pentest/u0-evidence-core/functional-design/. domain-entities.md: Register, Target, Finding (every PT-FR-7 field plus source, raised_by, checked_by, triage, owner_notified, dedupe key, history), SeverityRating, Proof, AffectedFile, HistoryEntry, RunResults, SuiteIndex, Problem, Funnel and the leak-check entities (patterns, Hit with no field for matched text, allow-list entry, result, diff spec), twelve enumerations, typed errors and invariants. business-rules.md: register handling RG-1 to RG-9, state moves SM-1 to SM-5 with the full move table, evidence rule ER-1 to ER-9, severity SV-1 to SV-6 with the 24-cell two-axis table (Q1 = A, monotonic in both directions, tested), owner notice ON-1 and ON-2, fix tracking FX-1 to FX-6, validator V-01 to V-18, funnel FN-1 to FN-4, leak check shape detectors S-01 to S-07 and rules LK-1 to LK-12, provisioning of the local literals file LP-1 to LP-5 (Q2 = B, done at Code Generation with the ignore rule first and no value ever echoed), requirement coverage. business-logic-model.md: five Mermaid diagrams (finding lifecycle, fix status, confirm, validate, leak check), all validated valid:true, each with a text alternative; operations save and load, funnel, provisioning; the table of refinements to the approved component methods (a pointer paragraph appended to component-methods.md; no component, dependency or unit boundary changed); validation against PT-FR-7 and PT-NFR-1, 5, 6, 7. Two design additions beyond the plan's twelve decisions are flagged for the owner: S-07 credential-shaped detector (PT-NFR-1 names keys and tokens) and diff-mode scanning of file names and commit messages. Cross-check: 83 rule ids defined and 83 referenced, none missing. Real-data scan clean, and the documents also pass the new shape detectors' equivalents (no long digit run, email or credential shape). Nothing was built, downloaded or run, and no target was touched."
+**Context**: Construction, U0 Evidence core, Functional Design, Part 2 complete, at the approval gate. Approval prompt (logged before asking): "Functional Design Complete - U0 Evidence core. Please examine the functional design artifacts at aidlc-docs/construction/pentest/u0-evidence-core/functional-design/. Options: Request Changes; Continue to Next Stage (Code Generation plan for U0)."
+
+---
+
+## U0 Functional Design Approved; Code Generation Planning Begins
+**Timestamp**: 2026-11-22T11:26:29Z
+**User Input**: "continue."
+**AI Response**: "Read as approval of the U0 Evidence core Functional Design (domain-entities.md, business-rules.md, business-logic-model.md), including the two flagged additions (credential-shaped detector S-07 and diff-mode scanning of file names and commit messages); no changes requested. Marked Functional Design (U0) complete in aidlc-state.md. Proceeding to Code Generation, Part 1 (planning) for U0: load code-generation.md, inspect the repository conventions, write the code generation plan with explicit numbered steps and checkboxes, and stop for the owner's approval before any code is written."
+**Context**: Construction, U0 Evidence core, Functional Design approved; Code Generation Part 1 (planning) starting.
+
+---
+
+## U0 Code Generation Plan Written; Approval Requested
+**Timestamp**: 2026-11-22T11:29:55Z
+**User Input**: (none new; continuation after "continue.", logged above)
+**AI Response**: "Loaded code-generation.md and inspected the repository conventions (the other Python projects use a setuptools src layout with uv.lock, uv sync, ruff and pytest; the shell default python3 is 3.9.6 while pyenv provides 3.12.14; uv is not installed). Wrote aidlc-docs/construction/plans/pentest-u0-evidence-core-code-generation-plan.md: 15 build decisions CG-1 to CG-15 explained (pydantic strict models with a generated schema.json, git reached only through one subprocess module with read commands, Leak Check built first and then used on everything after it, tests that build detector-shaped values at run time, a meta-test that every rule id has a test, config constants in one module, no findings.json created in U0, three command-line commands, CI in the existing style with full history and a shapes-only leak scan, Python 3.12 via pyenv, uv installed in a scratch venv outside the repository, only .gitignore and the new workflow changed outside pentest/ and aidlc-docs/, three owner stops); a download statement for the only download in the unit (Python wheels from pypi.org via pip and uv: uv 0.13.9 14.66 MB, ruff 0.17.6 9.58 MB, pydantic 2.14.4 and pydantic-core 2.50.5 about 2.6 MB, pytest 9.2.0 and hypothesis 6.170.17 with their small dependencies about 2.7 MB, about 30 MB in total; looked up from the index metadata only; approving the plan is the yes; anything else that resolves stops the step); exact file paths; 24 numbered steps in three parts (A skeleton and Leak Check to Owner Stop 1, B register to Owner Stop 2, C validator, command line, CI and documents to Owner Stop 3) each with the rules it covers; a test plan by file; risks; requirement traceability. No questions: every choice is a build detail inside the approved design. Real-data scan clean; no long digit run, email or credential shape in the plan. Nothing was built, downloaded or run, and no target was touched."
+**Context**: Construction, U0 Evidence core, Code Generation Part 1 (planning), at the plan-approval gate. Approval prompt (logged before asking): "Code generation plan complete. Review the plan in aidlc-docs/construction/plans/pentest-u0-evidence-core-code-generation-plan.md. Ready to proceed to generation?"
+
+---
+
+## U0 Code Generation Plan Approved; Part 2 Begins
+**Timestamp**: 2026-11-22T13:33:30Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of the U0 Evidence core Code Generation plan (24 steps in three parts, three owner stops, decisions CG-1 to CG-15) and as the explicit yes to the single download stated in section 3 of the plan (Python wheels from pypi.org, about 30 MB: uv 0.13.9, ruff 0.17.6, pydantic 2.14.4 with pydantic-core 2.50.5, pytest 9.2.0, hypothesis 6.170.17 and their small dependencies; anything else resolving stops the step and asks). No changes requested. Ticked 'Owner approves this plan' in the plan, marked Code Generation Part 1 complete in aidlc-state.md, and begin Part 2 at Step 1 (skeleton and ignore rule). Stops: Owner Stop 1 after Step 9, Stop 2 after Step 16, Stop 3 after Step 24."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2 (generation) starting.
+
+---
+
+## U0 Code Generation Part A Complete; Owner Stop 1 Requested
+**Timestamp**: 2026-11-22T14:07:00Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Executed Steps 1 to 9 of the U0 Code Generation plan. Created the pentest/ project (pyproject, uv.lock with 14 packages all on the approved download list plus pytest's Windows-only colorama which is recorded but never downloaded, README stub), the .gitignore rule for pentest/.local/ (confirmed with git check-ignore before the literals file existed), shared types and typed errors, read-only git access, the shape detectors S-01 to S-07, the literals-file and allow-list loaders with the LK-1/LK-2/LK-7 refusals, whole-file and diff scanning with the result type that cannot hold matched text, the leak-check command and config. 324 tests pass; ruff is clean. The only download was the approved Python packages from pypi.org (uv 0.13.9 14.7 MB because the old scratch environment had lost its uv binary; ruff 0.17.6 9.1 MiB; pydantic, pydantic-core, pytest, hypothesis and their small dependencies). Created the local literals file by a script that located the values by structure without printing them (owner-only, folder 700, ignored, untracked); no count recorded, per the owner's standing instruction; one slip noted in code-summary.md (a grep I ran typed one name once, in the session tool call only). The first real tool run found three things: a ten-digit alphabet string in my own test (fixed by building it at run time) and a four-digit literal inside two hash-addressed URLs of uv.lock, which led to one design refinement (generated lock files get shape detectors but no literal matching, and the result names them). After that the real tool is clean over the owned files, over this unit's commits and over the whole stack (main..HEAD), agreeing with the hand-run scan (grep over the same added lines, status only). Other refinements are listed in aidlc-docs/construction/pentest/u0-evidence-core/code/code-summary.md and appended as an addendum to business-rules.md section 12. Code summary part 1 written. Nothing outside pentest/, .gitignore and aidlc-docs/ was changed; no target touched."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Part A complete. Approval prompt (logged before asking): "Owner Stop 1. Review Part A (skeleton and Leak Check): aidlc-docs/construction/pentest/u0-evidence-core/code/code-summary.md and pentest/. Options: Request Changes; Continue to Part B (the register, Steps 10 to 16)."
+
+---
+
+## U0 Owner Stop 1 Approved; Part B (Register) Begins
+**Timestamp**: 2026-11-22T14:02:42Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of Part A (skeleton and Leak Check, Steps 1 to 9, commit 836e18a) including the refinements listed in code-summary.md (generated lock files get shape detectors but no literal matching; S-06 no-person addresses; S-07 minimum lengths; per-commit range scanning; literal line numbers). No changes requested. Proceeding to Part B: Steps 10 to 16 (severity table, models and suite inputs, load and save, candidates and state moves, confirm / rerate / owner notice, fix tracking, funnel), stopping at Owner Stop 2."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Part B starting.
+
+---
+
+## U0 Code Generation Part B Complete; Owner Stop 2 Requested
+**Timestamp**: 2026-11-22T14:16:26Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Executed Steps 10 to 16 of the U0 Code Generation plan: severity.py (the 24-cell table as one constant with the rating checks SV-1 to SV-5), suite.py (run results and the suite index as plain records), models.py (strict immutable models with unknown fields forbidden, the RG-8 limits, canonical serialisation, schema problems that carry a field path and an error type but never a value), and register.py (new, load, atomic canonical save with a whole-text leak scan, add_candidate idempotent by dedupe key, reject, note_hardening, reopen, confirm under the evidence rule ER-1 to ER-9, rerate, record_owner_notice, record_triage, mark_fixed, reopen_fix, funnel). Every operation checks all its conditions, reports every unmet one together, scans every supplied text for leaks, and changes nothing when refused. 748 tests pass (up from 324); ruff is clean. The tests found one real defect (an over-limit value in reopen escaped as a raw library error; fixed). The real leak check flagged, twice, a ten-digit literal in my own test files; both are now generated at run time. After that the real check is clean over everything owned. Refinements made while building (history replay rule for V-12, triage reset when leaving a tracked state, V-14 enforced at rejection for every kind, reopen_fix needing a live proof, record_triage and record_owner_notice details, FunnelInconsistent, constructor taking patterns and clock) are listed in code-summary.md and in a Part B addendum to business-rules.md section 13. No download this part; no product file changed; no target touched."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Part B complete. Approval prompt (logged before asking): "Owner Stop 2. Review Part B (the register): aidlc-docs/construction/pentest/u0-evidence-core/code/code-summary.md and pentest/src/pentest/register.py. Options: Request Changes; Continue to Part C (validator, command line, CI, documents, Steps 17 to 24)."
+
+---
+
+## U0 Owner Stop 2 Approved; Part C (Validator, CLI, CI, Documents) Begins
+**Timestamp**: 2026-12-05T06:31:42Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of Part B (the register, Steps 10 to 16, commit 11b15f6) including the refinements listed in code-summary.md and business-rules.md section 13. No changes requested. Checked first that nothing moved while the session was idle: branch at 11b15f6 locally and on GitHub, working tree clean apart from the hook-maintained usage files, PRs #77 and #78 still open. Proceeding to Part C: Steps 17 to 24 (validator V-01 to V-18, the validate and schema commands and schema.json, the rule-coverage meta-test and the worked example, the CI workflow, the README and code summary, final verification and the pull request), stopping at Owner Stop 3."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Part C starting.
+
+---
+
+## U0 Code Generation Part C Built and Verified
+**Timestamp**: 2026-12-05T06:39:39Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Executed Steps 17 to 22. validator.py implements V-01 to V-18 in the order of the logic model (structure first; git at the target commit with V-08 skipped behind one V-16 cause when the commit cannot be read; suite binding both ways; leak scan of every text field; run consistency when a run is supplied); every problem names rule, finding and field with a fixed sentence and never register text. A register built only through the real operations, in a temporary repository holding the cited file, validates with no problem at all; each rule is then broken one way at a time. The CLI gained validate (exit 0, 1, 2) and schema (--write, --check); suite and run inputs are simple JSON files documented in the README for U2. schema.json is generated from the models and checked by a test and by CI. test_rule_coverage.py reads the 83 rule ids from business-rules.md and fails if any is not named by a test (the first run found LP-1, LP-2, LP-3, LP-5 and RG-9 unnamed; tests were added: LP-1 checks the real repository's ignore rule, LP-2 checks the real local file's permissions without reading it and is skipped in CI, LP-3 checks the check never rewrites the file, LP-5 checks diff mode as the pre-commit check). The worked example from the logic model runs end to end. CI workflow .github/workflows/test-pentest.yml mirrors the existing ones with full history, ruff pinned to 0.17.6, pytest, schema --check and the shapes-only leak check. One real defect found by a test and fixed: a folder that is not a repository was reported as a missing commit. The session scratch folder had been cleared during the pause, so Part C used the project's .venv and the cached ruff 0.17.6 binary; nothing was downloaded. 849 tests pass with no warnings; ruff clean; leak check clean. Refinements listed in code-summary.md (Part C) with a rule-to-test map."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Steps 17 to 22 complete; Step 23 (verification and pull request) in progress.
+
+---
+
+## U0 Code Generation Complete; Pull Request #80 Opened; Approval Requested
+**Timestamp**: 2026-12-05T06:40:23Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Step 23: final verification run locally with the same commands CI runs (ruff clean; 849 tests passing with no warnings; schema --check passing; leak check clean in shapes-only mode and in full mode over the owned files; the range scan over the unit's 6 commits, including file names and commit messages, clean). Identity checked as jax79sg-agent before the push and before opening the pull request. Pushed 1494ef8 and opened https://github.com/jax79sg/transactAgent/pull/80 targeting security/pentest-inception (stacked on #78, which is stacked on #77); its body was leak-checked before posting. Bound the pull request to this session and read its status once: one check (the new workflow's first run) pending; not polled. Auto-fix cannot be switched on by the agent account; the owner can switch it on in the pull request panel. Step 24: the standard completion message is presented."
+**Context**: Construction, U0 Evidence core, Code Generation complete, at the approval gate. Approval prompt (logged before asking): "Code Generation Complete - U0 Evidence core. Please review the generated code in pentest/ and the summary at aidlc-docs/construction/pentest/u0-evidence-core/code/code-summary.md, and pull request #80. Options: Request Changes; Continue to Next Stage (U1 Harness core)."
+
+---
+
+## U0 Code Generation Approved; U0 Complete; U1 Begins
+**Timestamp**: 2026-12-05T06:46:00Z
+**User Input**: "Continue."
+**AI Response**: "Read as approval of U0 Code Generation (Steps 1 to 24, pull request #80) and of the Part C refinements; no changes requested. Ticked Step 24 and the plan's execution box, marked U0 Evidence core complete in aidlc-state.md. Proceeding to U1 Harness core on a new branch stacked on the U0 branch, starting with the stages the execution plan gives U1. Standing conditions carried forward: image references, digests and sizes are stated before any pull; the owner is asked before each full local run; the live stack is never touched."
+**Context**: Construction, U0 Evidence core complete; U1 Harness core starting.
+
+---
