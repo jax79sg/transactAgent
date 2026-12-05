@@ -12,6 +12,10 @@ from datetime import date, timedelta
 import pydantic
 from pdf2image import convert_from_bytes
 
+from ingestion_worker.accounts.normalize import (
+    identifier_is_a_name,
+    normalize_identifier,
+)
 from ingestion_worker.clients.gemini_client import extract_statement_raw
 from ingestion_worker.clients.retry import TransientError
 from ingestion_worker.config import settings
@@ -24,6 +28,9 @@ from ingestion_worker.extraction.schemas import (
 )
 
 logger = logging.getLogger(__name__)
+
+# WR-72: how many more reads, with the escalation model, a read with two pockets under one name gets.
+POCKET_CLASH_REREADS = 2
 
 
 @dataclass
@@ -323,14 +330,81 @@ def extract_statement(pdf_bytes: bytes) -> RawExtractedStatement | ExtractionFai
     except Exception as exc:  # noqa: BLE001 - any PDF-rendering failure is an extraction failure
         return ExtractionFailure(reason=f"Could not render PDF pages: {exc}")
 
+    result, raw_response = _read_statement(page_images)
+    clash = _pocket_name_clash(result)
+    if clash is None:
+        return result
+
+    # WR-72 (issue #79): two pockets came back under one name. BR-37 would merge them into one account and lose one
+    # closing balance, so this read is not used. The configured model gets the case of a pocket name's first letter
+    # wrong in most reads of a statement holding two pockets whose names differ only there; the escalation model
+    # reads it correctly. Read again with it, and fail the file rather than store a merged read: a failed file is
+    # read again by the next run.
+    model = settings.gemini_escalation_model
+    for attempt in range(1, POCKET_CLASH_REREADS + 1):
+        logger.warning(
+            "Two accounts on this statement came back with the same name ('%s') and different closing balances; "
+            "reading it again with %s (%d of %d)", clash, model, attempt, POCKET_CLASH_REREADS,
+        )
+        result, raw = _read_statement(page_images, model=model)
+        raw_response = raw or raw_response
+        if isinstance(result, ExtractionFailure):
+            logger.warning("The read with %s failed: %s", model, result.reason)
+            continue
+        new_clash = _pocket_name_clash(result)
+        if isinstance(result, RawExtractedStatement) and new_clash is None:
+            return result
+        clash = new_clash or clash
+    return ExtractionFailure(
+        reason=(
+            f"Two different accounts on this statement came back with the same name ('{clash}') and different "
+            f"closing balances in every read (the last {POCKET_CLASH_REREADS} with {model}). Nothing was stored, so "
+            "the two are never merged into one account; the next run reads this file again."
+        ),
+        raw_response=raw_response,
+    )
+
+
+def _pocket_name_clash(result) -> str | None:
+    """WR-72: the name two sections of this read share, when merging them (BR-37) would lose a closing balance.
+
+    Only names count (`identifier_is_a_name`), not account numbers; same normalized name and currency, and both
+    closing balances present and different (balance or date). Anything else is left to BR-37, which loses nothing."""
+    if not isinstance(result, RawExtractedStatement):
+        return None
+    first_balance: dict[tuple[str, str | None], tuple] = {}
+    for section in result.sections:
+        identifier = normalize_identifier(section.account_identifier)
+        if identifier is None or not identifier_is_a_name(identifier) or section.closing_balance is None:
+            continue
+        key = (identifier, section.currency)
+        balance = (section.closing_balance, section.closing_balance_date)
+        if key in first_balance and first_balance[key] != balance:
+            return section.account_identifier
+        first_balance.setdefault(key, balance)
+    return None
+
+
+def _read_statement(
+    page_images: list[bytes], *, model: str | None = None
+) -> tuple[RawExtractedStatement | ExtractionFailure | NoActivity, str | None]:
+    """One read of the statement's pages (with `model`, else the configured one), and the model's raw reply."""
     try:
-        raw_response = extract_statement_raw(page_images, EXTRACTION_PROMPT)
+        raw_response = (
+            extract_statement_raw(page_images, EXTRACTION_PROMPT)
+            if model is None
+            else extract_statement_raw(page_images, EXTRACTION_PROMPT, model=model)
+        )
     except TransientError as exc:
         # WR-7: no cross-provider fallback -- exhausted retries (clients/retry.py) means terminal failure
-        return ExtractionFailure(reason=f"Gemini call failed after retries: {exc}")
+        return ExtractionFailure(reason=f"Gemini call failed after retries: {exc}"), None
     except Exception as exc:  # noqa: BLE001 - any other Gemini error is terminal (WR-1a)
-        return ExtractionFailure(reason=f"Gemini call error: {exc}")
+        return ExtractionFailure(reason=f"Gemini call error: {exc}"), None
+    return _interpret(raw_response), raw_response
 
+
+def _interpret(raw_response: str) -> RawExtractedStatement | ExtractionFailure | NoActivity:
+    """The model's reply, with every WR-1/WR-2/WR-44..47/WR-70 rule applied."""
     try:
         parsed = wrap_flat_reply(_parse_llm_json(raw_response))
         whole_document_swap_applied = isinstance(parsed, dict) and _statement_needs_day_month_swap(parsed)

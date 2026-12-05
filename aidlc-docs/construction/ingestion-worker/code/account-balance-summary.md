@@ -104,6 +104,21 @@ screen. A pending one would be lost from the review panel; the dry run counts th
 7. `docker compose start ingestion-worker` (it embeds the new transactions in the background).
 8. Check the accounts. If one statement's pockets came out wrong (a pocket name read with the wrong case can merge two
    pockets, see the plan's risks), re-read just that statement with `--statement <id>` and run `finish` with that
-   re-read's backup.
+   re-read's backup. **From 1.4.2 (WR-72)** such a read is caught by extraction itself and read again with the
+   escalation model, and the sample read prints pocket names in full, so check there that the names are apart.
 9. To undo, before anything new is ingested: `restore --backup pre-reread-<timestamp>` (replaces the backed-up tables
    as a whole, exactly as for `run`).
+
+## Amendment: issue #79 Part 3, two pockets read with the same name (2026-12-05, release 1.4.2)
+
+The live re-read stored two pockets whose names differ only in case as one account (BR-37 kept one closing balance).
+The resolver was right; the configured model returned the same name for both in 7 of 10 reads, so retries did not
+help. WR-72 (`extraction/service.py`): `extract_statement` now reads once, and if two sections carry the same pocket
+name and currency with different closing balances, reads again with `settings.gemini_escalation_model` (up to
+`POCKET_CLASH_REREADS = 2`), else fails the file with a clear reason (never merged; the next run reads it again). The
+model call and the interpretation of its reply are now two functions (`_read_statement`, `_interpret`) so the last raw
+reply can be kept with the failure. `backfill/reread.py`: the sample read prints a pocket's whole name and only an
+account number's last four characters (RR-4 amended). Tests: `tests/test_extraction_service.py::TestPocketNameClash`
+(11), the re-read sample assertion; worker suite 815 passed, ruff clean; eleven deliberate breakages of the rule each
+caught. Live check, read-only, with this code on the affected statement: twice the first read clashed and the
+escalation model's first read came back right (every name, balance and row count).

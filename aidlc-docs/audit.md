@@ -4470,3 +4470,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79, live re-read. Values kept in the terminal and the conversation only (public repository).
 
 ---
+
+## Issue #79 Part 3: Code Fix for Two Pockets Read with the Same Name
+**Timestamp**: 2026-12-05T14:20:49Z
+**User Input**: "Cofe fix"
+**AI Response**: "Read as the first option offered: fix it in code and release it as 1.4.2, rather than repairing the one statement directly in the database. Checked how wide the rule may be: the resolver's merge warning has fired before for the GXS main account (the old prompt, numbers) and for one Trust Bank account whose two sections share a number on ordinary statements, so the rule is limited to pocket-style names. Tested two remedies read-only on the affected statement: a hint appended to the prompt did not help (one read still gave the same name, three broke the JSON); `gemini-3.5-flash` read it correctly 3 times in 3. Rule WR-72: a read in which two sections carry the same pocket name and currency with different closing balances is read again with the escalation model (new setting, default gemini-3.5-flash), up to 2 more reads; if every read clashes, the file fails with a clear reason and is read again next run, never merged. The re-read's sample read will print pocket names in full (RR-4 amended). Plan: Part 3 of construction/plans/issue-79-gxs-pockets-triage-and-plan.md. Branch 79-pocket-name-clash, cut from the record branch of PR #82 so the two do not conflict in the audit log."
+**Context**: Issue #79, Part 3 (construction, inside the Ingestion Worker's Statement Extraction component).
+
+---

@@ -137,3 +137,53 @@ one of their transactions, and those jobs' proposals, which are about other stat
 data every such job is completed and every such proposal already approved, auto-applied or rejected. The app lists
 only pending proposals and nothing reads finished ones back (no undo, no suppression of a rejected suggestion), so
 deleting them changes no category and nothing on screen; the categories they applied stay on the transactions.
+
+---
+
+# Part 3: Two pockets read with the same name (WR-72)
+
+**Requested**: 2026-12-05, "Cofe fix" (the owner chose the code fix, released as 1.4.2, over repairing one
+statement directly in the database).
+**Depth**: minimal-to-standard. One rule inside the existing Statement Extraction component, one setting, and a
+clearer sample read in the re-read command. No new table, migration, API or screen.
+
+## What the live re-read showed
+
+One statement holds two pockets whose names differ only in the case of the first letter. The first live re-read and
+two single-statement retries all stored them as one account, keeping one closing balance and losing the other
+(BR-37 collapse; the resolver warned and carried on). Read-only checks with the live prompt:
+
+- the account resolver matches names case-sensitively and is correct: given a read that keeps the two names apart, it
+  links each to its own account (tested inside a rolled-back transaction);
+- the configured model (`gemini-3.5-flash-lite`, called at its default temperature) returned the same name for both
+  pockets in 7 of 10 reads of that statement; so retries are a poor fix;
+- a hint appended to the prompt did not help (the read that parsed still gave the same name; the others broke the JSON);
+- `gemini-3.5-flash` read the statement correctly 3 times in 3: both names, every closing balance and every row count
+  matched the correct read.
+
+## Rule
+
+| Id | Rule |
+|---|---|
+| WR-72 | **Two accounts on one statement never share a pocket name.** After a read, a *name clash* is two sections whose account identifiers, normalized as the Account Resolver does, are the same **name** (words, not an account number: `identifier_is_a_name`), with the same currency, and whose closing balances (after WR-47 validation) are both present and differ (balance or date). Such a read would be merged by BR-37 with one balance lost, so it is not used: the statement is read again with the **escalation model** (setting `gemini_escalation_model`, env `GEMINI_ESCALATION_MODEL`, default `gemini-3.5-flash`), up to **2** more reads, and the first read that is a statement without a name clash is returned. If none is, extraction returns a failure whose reason names the clash and says nothing was stored, so the file is recorded as failed (never merged) and the next run reads it again, as for every failed file. Account numbers are excluded on purpose: a Trust Bank account has twice come back as two sections with the same number and different balances on ordinary statements, and that case is not changed here. |
+| RR-4 (amended) | The sample read prints each account's whole name when it is a name (a pocket) and only the last four characters when it is a number, so the owner can see before confirming whether pockets kept their names apart. |
+
+## Steps
+
+- [x] Tests first (`tests/test_extraction_service.py`): a clash read again with the escalation model and that read
+      used; a clash in every read is a failure with the reason, after exactly 3 reads; no re-read for: account numbers
+      with different balances, names differing only in case, the same balance twice (one table split in two), a missing
+      balance, different currencies; an escalation read that fails is followed by the next one. Sample-read output test.
+- [x] `extraction/service.py` (WR-72), `config.py` (`gemini_escalation_model`), `docker-compose.yml` and
+      `.env.example` (the variable), `backfill/reread.py` (RR-4).
+- [x] Worker suite and ruff (815 passed); eleven deliberate breakages of the new rule each caught. Live read-only check
+      with this code on the affected statement: the first read clashed twice, the escalation read was right both times.
+- [x] Design docs: WR-72 in the Ingestion Worker business rules; code summary and runbook.
+- [ ] Release 1.4.2 on the same pull request (VERSION, guide), CI green, merge, tag, deploy (worker; API and frontend
+      rebuilt for the version), verify.
+- [ ] Owner: re-read the affected statement once more (typed confirmation), then `finish`; check its accounts.
+
+## Known limit
+
+Escalation calls are recorded on the cost page at the configured model's prices (the cost settings hold one price
+pair), so they are under-priced there; they happen only on a name clash.
