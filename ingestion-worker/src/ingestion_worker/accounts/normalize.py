@@ -57,12 +57,17 @@ def identifier_is_a_name(identifier: str) -> bool:
     return any(c.islower() for c in identifier) and sum(c.isdigit() for c in identifier) < 4
 
 
-def default_account_name(display_bank: str, identifier: str | None) -> str:
+def default_account_name(display_bank: str, identifier: str | None, printed: str | None = None) -> str:
     """`<bank> <last 4 characters of the identifier>` for an account number, `<bank> <the name in words>` when the
     identifier is itself a name (issue #66: two GXS pockets were both "GXS Bank cket"), or just the bank when the
-    statement printed no identifier. The full identifier is stored either way; the user can rename it."""
+    statement printed no identifier. The full identifier is stored either way; the user can rename it.
+
+    `printed` is the identifier as the statement printed it, before `normalize_identifier` removed its spaces. When the
+    identifier is a name and the printed text has spaces, that text is the name (issue #79: a pocket named in lower-case
+    words, "rainy day fund Boost Pocket", cannot be split back into words from "rainydayfundBoostPocket")."""
     if identifier:
         if identifier_is_a_name(identifier):
-            return f"{display_bank} {identifier_in_words(identifier)}"
+            spoken = " ".join((printed or "").split())
+            return f"{display_bank} {spoken if ' ' in spoken else identifier_in_words(identifier)}"
         return f"{display_bank} {identifier[-4:]}"
     return display_bank

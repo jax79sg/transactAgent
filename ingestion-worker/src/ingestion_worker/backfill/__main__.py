@@ -3,6 +3,7 @@
     python -m ingestion_worker.backfill check-extraction [--limit N | --all]
     python -m ingestion_worker.backfill check-duplicates
     python -m ingestion_worker.backfill run
+    python -m ingestion_worker.backfill reread  --bank <name> [--statement <id> ...] [--dry-run]
     python -m ingestion_worker.backfill finish  --backup <folder>
     python -m ingestion_worker.backfill restore --backup <folder>
 
@@ -18,10 +19,18 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from pathlib import Path
 
+from sqlalchemy import text
 from transactagent_db.migrate import run_migrations_with_lock
 
 from ingestion_worker.backfill import check_extraction as check_mod
-from ingestion_worker.backfill import corrections, export, report, restore, service
+from ingestion_worker.backfill import (
+    corrections,
+    export,
+    report,
+    reread,
+    restore,
+    service,
+)
 from ingestion_worker.backfill import duplicates as duplicates_mod
 from ingestion_worker.db import engine, session_scope
 from ingestion_worker.logging_capture import DbLogHandler
@@ -65,6 +74,21 @@ def cmd_run(args, out: Callable[[str], None] = print) -> int:
     return 0
 
 
+def cmd_reread(args, out: Callable[[str], None] = print) -> int:
+    """Issue #79: re-read one bank's stored statements with the current extraction. `--dry-run` runs in a READ ONLY
+    transaction, so an accidental write would raise."""
+    if not args.dry_run:
+        logging.getLogger().addHandler(DbLogHandler())
+    with session_scope() as db:
+        if args.dry_run:
+            db.execute(text("SET TRANSACTION READ ONLY"))
+        reread.run_reread(
+            db, bank=args.bank, statement_ids=args.statements, dry_run=args.dry_run,
+            snapshot=_repeatable_read_snapshot, confirm=_interactive_confirm, out=out,
+        )
+    return 0
+
+
 def cmd_finish(args, out: Callable[[str], None] = print) -> int:
     with session_scope() as db:
         location, artifact = export.load_backup(db, args.backup)
@@ -99,10 +123,17 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument("--all", action="store_true", help="check every statement (one Gemini call each)")
     sub.add_parser("check-duplicates", help="read-only: list probable-duplicate pairs and near misses among the stored statements")
     sub.add_parser("run", help="dry run, verified backup, typed confirmation, wipe, reingest")
+    again = sub.add_parser(
+        "reread",
+        help="re-read one bank's stored statements with the current extraction (manual corrections kept by `finish`)",
+    )
+    again.add_argument("--bank", required=True, help='the bank, e.g. "GXS Bank" (matched like account keys: case and words such as "Bank" ignored)')
+    again.add_argument("--statement", action="append", dest="statements", metavar="ID", help="only this statement (repeatable)")
+    again.add_argument("--dry-run", action="store_true", help="show what would be re-read; change nothing and call no model")
     for name, help_text in (("finish", "re-apply manual corrections and write the completion report"),
                             ("restore", "restore the backed-up tables")):
         p = sub.add_parser(name, help=help_text)
-        p.add_argument("--backup", required=True, help="the backup folder name printed by `run`")
+        p.add_argument("--backup", required=True, help="the backup folder name printed by `run` or `reread`")
     return parser
 
 
@@ -114,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         "check-extraction": cmd_check_extraction,
         "check-duplicates": cmd_check_duplicates,
         "run": cmd_run,
+        "reread": cmd_reread,
         "finish": cmd_finish,
         "restore": cmd_restore,
     }

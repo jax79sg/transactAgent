@@ -105,6 +105,28 @@ class TestNames:
     def test_two_different_pockets_never_get_the_same_default_name(self):
         assert default_account_name("GXS Bank", "AlphaBoostPocket") != default_account_name("GXS Bank", "BetaBoostPocket")
 
+    def test_a_pocket_name_printed_with_spaces_is_used_as_printed(self):
+        """Issue #79: a pocket named in lower-case words loses its word breaks once the spaces are removed, and
+        identifier_in_words can only split at a lower-to-upper case change."""
+        printed = "rainy day fund  Boost Pocket"
+        identifier = normalize_identifier(printed)
+        assert identifier == "rainydayfundBoostPocket"
+        assert default_account_name("GXS Bank", identifier) == "GXS Bank rainydayfund Boost Pocket"
+        assert default_account_name("GXS Bank", identifier, printed) == "GXS Bank rainy day fund Boost Pocket"
+
+    def test_a_pocket_name_printed_without_spaces_still_reads_as_words(self):
+        assert default_account_name("GXS Bank", "AlphaBoostPocket", "AlphaBoostPocket") == "GXS Bank Alpha Boost Pocket"
+
+    def test_pockets_whose_names_differ_only_in_case_keep_different_names(self):
+        """Issue #79: one real statement held two pockets whose names differ only in the case of the first letter."""
+        upper = default_account_name("GXS Bank", normalize_identifier("Alpha Boost Pocket"), "Alpha Boost Pocket")
+        lower = default_account_name("GXS Bank", normalize_identifier("alpha Boost Pocket"), "alpha Boost Pocket")
+        assert upper != lower
+
+    def test_the_printed_text_never_changes_the_last_four_rule_for_a_number(self):
+        assert default_account_name("GXS Bank", "8881234567", "888-123456-7") == "GXS Bank 4567"
+        assert default_account_name("OCBC Bank", "501123456001", "501 123456 001") == "OCBC Bank 6001"
+
     def test_real_and_masked_account_numbers_keep_the_last_four_rule(self):
         assert default_account_name("MariBank", "411111****1234") == "MariBank 1234"
         assert default_account_name("OCBC Bank", "4111111111111111") == "OCBC Bank 1111"

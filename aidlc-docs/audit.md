@@ -4406,3 +4406,35 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Release 1.4.0 (feature: Drive scan reporting and no-activity statements). Merge, tag and deployment are recorded in a follow-up entry once done.
 
 ---
+
+## Review and Resolve GitHub Issues: #79 (GXS Pockets Missing)
+**Timestamp**: 2026-12-05T06:46:07Z
+**User Input**: "Review and resolve issues." / (after an interruption) "Review Gthub issues."
+**AI Response**: "First read the request as a review of the uncommitted pen-test Part C work and began reading validator.py; on the owner's correction switched to the GitHub tracker. One open issue, #79 'Missing bank accounts?' (bug, Auto-fix): GXS shows the main account and two pockets, but the latest statements list more pockets. Another session was committing pen-test Part C in the main checkout at the same time, so this work is in its own worktree on branch 79-gxs-pockets off main (3ef3e7b) and that checkout was not touched. Checked read-only: the live database (GXS accounts, statements, account sections and ingestion outcomes; values kept in the terminal only) and the latest GXS statement PDF from Drive. Cause: a GXS statement is one PDF holding a main account plus named pockets with no account numbers, and the extraction prompt allowed a second account only for one with its own number or summary; 21 of 22 stored GXS statements were read as one account, with the pockets' rows stored under the main account in most months and dropped in the latest. Fixed the prompt (a named pocket is its own account, identified by its name as printed, case and spaces kept) and the default name of a pocket printed with spaces; tests added with synthetic values only. Triage and plan: aidlc-docs/construction/plans/issue-79-gxs-pockets-triage-and-plan.md. The stored statements are not re-read by this change; the existing backfill cannot re-read converted statements, so that repair is put to the owner. Nothing merged, released or deployed."
+**Context**: Issue triage and fix (minimal depth: inside existing component boundaries). Branch 79-gxs-pockets.
+
+---
+
+## Issue #79: Pull Request #81 Opened, Comment Posted
+**Timestamp**: 2026-12-05T06:49:19Z
+**User Input**: (none new; continuation of "Review and resolve issues." / "Review Gthub issues.", logged above)
+**AI Response**: "Opened PR #81 (79-gxs-pockets into main; refers to #79 without closing it, because the stored GXS statements still need re-reading) and posted a comment on #79 saying what was wrong, what the PR fixes and the two steps left for the owner (merge and deploy; re-read the stored GXS statements, which needs a small new tool because the backfill cannot). Both texts were scanned for real account data first; none is in them. Regression check: the existing check-extraction tool with the new prompt patched in read back exactly the stored transactions and accounts for the 9 sampled statements that ran; 4 more were refused by the model API because the Gemini project's prepaid credit ran out during the check (the ledger estimates this session's 13 reads at about 0.14 USD), which also stops the live app's statement reading, categorisation and embeddings until the owner tops it up. Nothing merged, released or deployed."
+**Context**: Issue #79, PR opened. Awaiting the owner: top up the Gemini credit; decide on the re-read tool; merge and deploy when wanted.
+
+---
+
+## Issue #79 Part 2: Re-read Tool Built (`backfill reread`)
+**Timestamp**: 2026-12-05T07:41:50Z
+**User Input**: "Yes, build it"
+**AI Response**: "Read as approval to build (not run) a tool that re-reads the stored GXS statements while keeping manual corrections. Designed it as a new Backfill Tool command reusing the existing verified backup, typed confirmation, shared delete cascade, backfill-mode re-ingest and finish/restore; rules RR-1 to RR-10 in the issue's plan. New: scope by bank key (optionally narrowed by statement), each PDF proven by content in Drive (own file id or a file id a run recorded as its exact copy), a sample model read before anything changes (refuses if it fails, which matters while the Gemini credit is used up), a pre-reread-<timestamp> backup, confirmation RE-READ <n> STATEMENTS, only the wiped rows' search vectors deleted, and a list of statements not read back. 20 tests on a real PostgreSQL with the fake Drive; worker suite 802 passed, ruff clean; eight deliberate breakages each caught (one gap found and closed with a test). Dry run on the live data with this branch's code in a one-off worker container (read-only transaction, no model call): every GXS statement located by content, none kept; the recategorization jobs and proposals it would discard are all finished, and the app never reads finished ones back. Runbook added to account-balance-summary.md. Not run for real: it needs the fixed prompt deployed, the Gemini credit topped up and the owner's go-ahead (and the owner types the confirmation)."
+**Context**: Issue #79, Part 2 (re-read tool), Construction at standard depth inside the Ingestion Worker. Branch 79-gxs-pockets, PR #81.
+
+---
+
+## Merge and Deploy PR #81 as Release 1.4.1
+**Timestamp**: 2026-12-05T07:58:47Z
+**User Input**: "Yes, merge & deploy"
+**AI Response**: "Read as approval to merge PR #81 and deploy it. CI on #81 was green (16 of 16). Following RELEASING.md, as for 1.3.0 the release changes go on the same pull request before merging: VERSION 1.4.1 (PATCH: a fix; the re-read command is an operator tool and needs no action on upgrade), the guide's stamp, an Ingestion bullet on savings pockets, What's new in 1.4.1 with 1.4.0 moved to Earlier releases, and the snapshot (docs/v1.4.1/, releases.json, releases.html). guide.py check ok; scripts/tests 54 passed. Next: CI green again, merge, tag v1.4.1, then rebuild and recreate the frontend, API and worker from main (database and vector database untouched) after checking nothing is in flight, and verify. The re-read itself is NOT part of this: it waits for the Gemini credit and the owner's go-ahead."
+**Context**: Release 1.4.1 (fix: issue #79). Merge, tag and deployment are recorded in a follow-up entry once done.
+
+---
