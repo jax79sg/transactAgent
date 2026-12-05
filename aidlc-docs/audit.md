@@ -4590,3 +4590,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U0 Evidence core, Code Generation complete, at the approval gate. Approval prompt (logged before asking): "Code Generation Complete - U0 Evidence core. Please review the generated code in pentest/ and the summary at aidlc-docs/construction/pentest/u0-evidence-core/code/code-summary.md, and pull request #80. Options: Request Changes; Continue to Next Stage (U1 Harness core)."
 
 ---
+
+## U0 Code Generation Approved; U0 Complete; U1 Begins
+**Timestamp**: 2026-12-05T06:46:00Z
+**User Input**: "Continue."
+**AI Response**: "Read as approval of U0 Code Generation (Steps 1 to 24, pull request #80) and of the Part C refinements; no changes requested. Ticked Step 24 and the plan's execution box, marked U0 Evidence core complete in aidlc-state.md. Proceeding to U1 Harness core on a new branch stacked on the U0 branch, starting with the stages the execution plan gives U1. Standing conditions carried forward: image references, digests and sizes are stated before any pull; the owner is asked before each full local run; the live stack is never touched."
+**Context**: Construction, U0 Evidence core complete; U1 Harness core starting.
+
+---
