@@ -4622,3 +4622,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Functional Design complete, at the approval gate. Approval prompt (logged before asking): "Functional Design Complete - U1 Harness core. Please examine the functional design artifacts at aidlc-docs/construction/pentest/u1-harness-core/functional-design/. Options: Request Changes; Continue to Next Stage (Infrastructure Design for U1)."
 
 ---
+
+## U1 Functional Design Approved; Infrastructure Design Begins
+**Timestamp**: 2026-12-05T07:38:21Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of the U1 Functional Design (domain-entities.md, business-rules.md with 98 rules, business-logic-model.md, the component-method refinements); no changes requested. Marked Functional Design (U1) complete. Proceeding to Infrastructure Design for U1: load infrastructure-design.md, read the live vector-database image digest once with docker inspect (VD-1, metadata only, as answered Q2 = A), look up the exact references, digests and sizes of the other images from the registries' metadata (no image is pulled), write the plan and stop for the owner."
+**Context**: Construction, U1 Harness core, Functional Design approved; Infrastructure Design starting.
+
+---
+
+## U1 Infrastructure Design Plan Written; Questions Asked
+**Timestamp**: 2026-12-05T07:39:57Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Loaded infrastructure-design.md. Read, all read-only: the Docker context (OrbStack, local) and Docker's memory and CPU totals; the live vector-database container's image digest, once, with docker inspect (VD-1, metadata only, as answered Q2 = A; not to be repeated); which base images are already in the local image store (postgres:16-alpine, python:3.12-slim and node:20-alpine are; nginx:1.27-alpine is not); and registry metadata (no layers downloaded) for nginx:1.27-alpine (21.8 MB compressed) and the latest Playwright Python image v1.65.3-noble (1031.5 MB compressed). Wrote aidlc-docs/construction/plans/pentest-u1-harness-core-infrastructure-design-plan.md: the facts with exact index digests, 11 decisions (local OrbStack runs only; layout under pentest/stack/; images pinned or built from the checkout under run-prefixed tags; per-service limits adding up to exactly 6 GB and 4 CPUs; two internal networks; no messaging; start order with the marker before the API; the certificate-authority volume; secrets through the process environment; phase logging; shared engine but no shared resource), a download statement (the runner image and nginx, plus Python packages to be listed exactly in the Code Generation plan), and two questions: where the throwaway databases keep their data (tmpfs or named volumes) and what is kept after a run (the last 3 runs' record and logs, the record only, or nothing). Nothing was built, pulled or started."
+**Context**: Construction, U1 Harness core, Infrastructure Design plan, waiting for answers.
+
+---
