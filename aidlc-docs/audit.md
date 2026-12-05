@@ -4638,3 +4638,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Infrastructure Design plan, waiting for answers.
 
 ---
+
+## U1 Infrastructure Design Questions Answered
+**Timestamp**: 2026-12-05T07:58:09Z
+**User Input**: "done"
+**AI Response**: "Read the answers in the plan: Question 1 = A (the throwaway database and vector database keep their data in memory, tmpfs, inside their memory limits) and Question 2 = A (keep the run record and the containers' logs of the last 3 runs in git-ignored pentest/.runs/, oldest deleted automatically). No ambiguity. One consequence to carry into Code Generation: pentest/.runs/ joins .gitignore and the leak check's skipped folders, since its logs hold seeded synthetic values that are never committed. Generating infrastructure-design.md and deployment-architecture.md."
+**Context**: Construction, U1 Harness core, Infrastructure Design, answers received; artifacts starting.
+
+---
+
+## U1 Infrastructure Design Artifacts Generated; Approval Requested
+**Timestamp**: 2026-12-05T07:59:03Z
+**User Input**: (none new; continuation after "done", logged above)
+**AI Response**: "Generated aidlc-docs/construction/pentest/u1-harness-core/infrastructure-design/infrastructure-design.md (deployment environment; services with exact image digests and whether each is pulled; per-service limits totalling exactly 6 GB and 4 CPUs; storage with tmpfs data for the database and vector database per Q1 A; the two internal networks; start order with the marker before the API; secrets and trust settings; the run record and the last 3 runs' container logs kept in git-ignored pentest/.runs/ per Q2 A; shared-infrastructure boundaries; three refinements to carry into Code Generation: tmpfs allowed by L-03, .runs skipped by the leak check and git-ignored, tmpfs on PA-5's allowed list) and deployment-architecture.md (one validated diagram of the throwaway stack beside the live one with a text alternative, a what-touches-what table, and the lifecycle of one run). Nothing was built, pulled or started."
+**Context**: Construction, U1 Harness core, Infrastructure Design complete, at the approval gate. Approval prompt (logged before asking): "Infrastructure Design Complete - U1 Harness core. Please examine the infrastructure design at aidlc-docs/construction/pentest/u1-harness-core/infrastructure-design/. Options: Request Changes; Continue to Next Stage (Code Generation)."
+
+---
