@@ -95,7 +95,7 @@ def resolve_sections(db: Session, statement: RawExtractedStatement) -> list[Reso
         if account is None:
             account = repository.create_account_with_key(
                 db,
-                name=default_account_name(display, identifier),
+                name=default_account_name(display, identifier, section.account_identifier),
                 bank_name=display,
                 account_type=_to_account_type(section.account_type),
                 currency=section.currency,

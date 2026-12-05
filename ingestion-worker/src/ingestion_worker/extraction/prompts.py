@@ -11,8 +11,9 @@ day-first rule described below if the printed format is ambiguous),
   "sections": [
     {
       "account_identifier": string or null (the account number of THIS account, \
-copied exactly as printed -- including any masking characters such as X or * -- or \
-null if the statement prints none),
+copied exactly as printed -- including any masking characters such as X or *; for a \
+named pocket that has no number of its own (see below), the pocket's name exactly as \
+printed; null if the statement prints neither),
       "account_type": "deposit" | "credit_card" | "unknown" ("deposit" for a savings, \
 current or checking account; "credit_card" for a credit card; "unknown" if you cannot \
 tell),
@@ -47,9 +48,27 @@ it if it is literally printed on the statement),
 account, and then "sections" has exactly one entry. Start a second entry ONLY where the \
 statement clearly shows a separate account with its own account number or its own \
 account summary (for example a savings account and a current account, or a savings \
-account and a credit card, in one document). If you are not sure whether something is a \
+account and a credit card, in one document), or a named pocket as described in the next \
+paragraph. If you are not sure whether something is a \
 separate account, return a single entry -- a wrongly invented split is worse than a \
 missed one. Put each transaction in the entry of the account it was printed under.
+
+A named pocket is a separate account too. Some banks print one statement for a savings \
+account that is split into a main account and one or more named pockets (for example \
+GXS Bank's "Boost Pocket" and "Saving Pocket"). Each pocket is printed under its own \
+heading with its own opening balance, its own table of transactions and its own closing \
+balance, but no account number of its own. Give the main account and EVERY pocket its \
+own entry, even a pocket whose only rows are interest. The main account's \
+"account_identifier" is the account number. A pocket's "account_identifier" is its \
+heading copied exactly as printed, keeping its spaces and its upper- and lower-case \
+letters (for example "Rainy Day Boost Pocket"). The owner types a pocket's name, so it \
+may start with a lower-case letter: copy the case of every letter, the first one \
+included, exactly as printed, because two pockets whose names differ only in case are \
+two different pockets. Put every row in the entry of the main account or pocket \
+whose table it is printed in: never move a pocket's rows into the main account's entry, \
+and never leave a pocket out. A pocket's "closing_balance" is the balance its own table \
+ends on. A transfer between the main account and a pocket is printed in both tables, once \
+as money out and once as money in; keep both rows, each in its own entry.
 
 If you cannot confidently identify the bank name or currency, use null for those fields \
 and lower your overall confidence accordingly. If a page appears to have no transactions \

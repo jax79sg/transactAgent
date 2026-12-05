@@ -4406,3 +4406,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Release 1.4.0 (feature: Drive scan reporting and no-activity statements). Merge, tag and deployment are recorded in a follow-up entry once done.
 
 ---
+
+## Review and Resolve GitHub Issues: #79 (GXS Pockets Missing)
+**Timestamp**: 2026-12-05T06:46:07Z
+**User Input**: "Review and resolve issues." / (after an interruption) "Review Gthub issues."
+**AI Response**: "First read the request as a review of the uncommitted pen-test Part C work and began reading validator.py; on the owner's correction switched to the GitHub tracker. One open issue, #79 'Missing bank accounts?' (bug, Auto-fix): GXS shows the main account and two pockets, but the latest statements list more pockets. Another session was committing pen-test Part C in the main checkout at the same time, so this work is in its own worktree on branch 79-gxs-pockets off main (3ef3e7b) and that checkout was not touched. Checked read-only: the live database (GXS accounts, statements, account sections and ingestion outcomes; values kept in the terminal only) and the latest GXS statement PDF from Drive. Cause: a GXS statement is one PDF holding a main account plus named pockets with no account numbers, and the extraction prompt allowed a second account only for one with its own number or summary; 21 of 22 stored GXS statements were read as one account, with the pockets' rows stored under the main account in most months and dropped in the latest. Fixed the prompt (a named pocket is its own account, identified by its name as printed, case and spaces kept) and the default name of a pocket printed with spaces; tests added with synthetic values only. Triage and plan: aidlc-docs/construction/plans/issue-79-gxs-pockets-triage-and-plan.md. The stored statements are not re-read by this change; the existing backfill cannot re-read converted statements, so that repair is put to the owner. Nothing merged, released or deployed."
+**Context**: Issue triage and fix (minimal depth: inside existing component boundaries). Branch 79-gxs-pockets.
+
+---

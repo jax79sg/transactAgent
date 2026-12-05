@@ -100,6 +100,44 @@ class TestCreatingAndLinking:
         assert again[0].account.id == survivor.id
 
 
+class TestPockets:
+    """Issue #79: one GXS statement is a main account plus named pockets, each with its own balance and no number."""
+
+    def _gxs(self, *sections):
+        return _statement(*sections, bank="GXS Bank")
+
+    def test_a_main_account_and_its_pockets_become_one_account_each(self, db_session):
+        resolved = resolve_sections(
+            db_session,
+            self._gxs(
+                _section("888-123456-7", closing_balance="1.00", closing_balance_date="2026-11-30"),
+                _section("Alpha Boost Pocket", closing_balance="200.00", closing_balance_date="2026-11-30"),
+                _section("alpha Boost Pocket", closing_balance="300.00", closing_balance_date="2026-11-30"),
+                _section("rainy day fund Boost Pocket", closing_balance="400.00", closing_balance_date="2026-11-30"),
+            ),
+        )
+
+        assert [r.account.name for r in resolved] == [
+            "GXS Bank 4567",
+            "GXS Bank Alpha Boost Pocket",
+            "GXS Bank alpha Boost Pocket",
+            "GXS Bank rainy day fund Boost Pocket",
+        ]
+        assert all(r.was_created for r in resolved)
+        assert [r.section.closing_balance for r in resolved] == [Decimal(v) for v in ("1.00", "200.00", "300.00", "400.00")]
+        keys = db_session.scalars(select(AccountKey.account_identifier).where(AccountKey.bank_key == "gxs")).all()
+        assert sorted(keys) == sorted(["8881234567", "AlphaBoostPocket", "alphaBoostPocket", "rainydayfundBoostPocket"])
+
+    def test_a_later_statement_finds_a_pocket_however_its_spaces_were_printed(self, db_session):
+        """The pocket accounts made before #79 were keyed without spaces; a later read with spaces must find them."""
+        first = resolve_sections(db_session, self._gxs(_section("AlphaBoostPocket")))[0].account
+        again = resolve_sections(db_session, self._gxs(_section("Alpha Boost Pocket")))[0]
+
+        assert not again.was_created
+        assert again.account.id == first.id
+        assert db_session.query(Account).count() == 1
+
+
 class TestCollapsingSections:
     def test_two_sections_for_the_same_account_become_one(self, db_session):
         resolved = resolve_sections(
