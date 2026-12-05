@@ -4478,3 +4478,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79, Part 3 (construction, inside the Ingestion Worker's Statement Extraction component).
 
 ---
+
+## Release 1.4.2 Completed: PR #83 Merged, v1.4.2 Tagged, Live Stack Redeployed
+**Timestamp**: 2026-12-05T14:46:44Z
+**User Input**: "Yes, merge & deploy"
+**AI Response**: "CI on #83 was green (16 of 16) and its head was the tested commit a5a8331. Built the three images from a clean detached checkout of that commit (worktree release-1.4.2; the main checkout is on another session's pen-test branch) and checked them: worker and API report 1.4.2 and the worker image holds WR-72; the frontend bundle carries 1.4.2. Full database dump first, in the git-ignored data/backups (pre-release-1.4.2-20261205T144829Z.dump). Merged #83 pinned to a5a8331 (merge commit 07ad38c, tree identical to the built commit); #82, whose two record commits #83 carried, is now shown as merged too. Tagged v1.4.2 (annotated, pushed). Nothing in flight (no ingestion run, recategorization job, statement removal, backup or pending embedding); the 1.4.1 images kept under their tag for rollback; recreated only the API, worker and frontend (database and vector database untouched; no migration, head 0023). Verified: /version 1.4.2, /health 200, /accounts without a token 401, all five containers healthy, the worker logged 'Ingestion worker 1.4.2 started', the live bundle carries 1.4.2, no errors in the logs (only the usual pydantic warning). The live compose file (main checkout, another session's branch) lacks only the new GEMINI_ESCALATION_MODEL line; the worker's default is the same model, so behaviour is identical; an override in .env would take effect once that checkout has main's compose file."
+**Context**: Release 1.4.2 (fix: issue #79 Part 3, WR-72).
+
+---
+
+## Issue #79: Affected Statement Re-read with 1.4.2
+**Timestamp**: 2026-12-05T14:55:19Z
+**User Input**: "Typed it"
+**AI Response**: "With the worker stopped (nothing in flight), started `backfill reread --bank \"GXS Bank\" --statement <id>` for the one statement whose two pockets had been merged. Its sample read now printed every pocket's name in full and kept the two apart (WR-72 fired: the configured model's read clashed and the escalation model needed its second read). Backup pre-reread-20261205T145254Z verified; the owner typed the confirmation. In the real read WR-72 fired again (first read clashed; the escalation model's second read was clean), and every section linked to its own account, with no merge warning in the run (run 5226f1b5, nothing failed). Checked: that statement now has one account per pocket, each with its own rows and closing balance, matching the correct read; `finish` run (no corrections to restore); worker restarted (1.4.2, healthy) and embedding the re-read rows; every GXS manual correction in place and no GXS row without an account. Observation: the escalation model also gets the case wrong sometimes (it needed its second read both times today), which WR-72 already handles by failing the file rather than merging."
+**Context**: Issue #79 complete on the live data, pending the owner's decision to close the issue.
+
+---
