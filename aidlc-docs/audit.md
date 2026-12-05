@@ -4702,3 +4702,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation Part B, Step 12 starting.
 
 ---
+
+## U1 Certificate Spike Run (Step 12)
+**Timestamp**: 2026-12-05T09:30:29Z
+**User Input**: (none new; the run was authorised by "Approve", logged above)
+**AI Response**: "Ran python -m pentest spike (run id 20261205-5c27c3, 09:29:30 UTC, about 25 seconds). Preflight passed (orbstack context, no leftovers, the real compose file through the linter and the parity check, live containers healthy or not running). Built the stub, API and worker images, started only the stub on the internal network, ran stack/spike.py inside throwaway API and worker containers. Results: requests trusted in both; httplib2 and httpx not installed in the API image and trusted in the worker image; urllib trusted in both. No limitation to record; no product change. Teardown removed the run's resources; an independent read-only listing found nothing labelled pentest.run. Observed: the live worker container was not running; its metadata shows it stopped at 08:16:25 UTC (exit 137, not out of memory, no restart), 73 minutes before the spike, so not caused by it; the harness never touches live containers and did not restart it."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 12 complete; Step 13 (first full local run) needs the owner's yes and quiet confirmation.
+
+---
