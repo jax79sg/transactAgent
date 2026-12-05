@@ -80,6 +80,6 @@ pockets than that.
 - [x] Worker suite and ruff.
 - [x] Read-only check of the new prompt on real GXS statements.
 - [x] Read-only comparison on other banks' statements (9 of 14 ran; see above).
-- [ ] Push the branch and open the pull request (refers to #79; does not close it, because stored statements still
-      need re-reading).
-- [ ] Comment on #79 with what was found and what is left.
+- [x] Push the branch and open the pull request (#81; refers to #79, does not close it, because stored statements
+      still need re-reading).
+- [x] Comment on #79 with what was found and what is left.

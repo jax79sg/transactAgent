@@ -4414,3 +4414,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue triage and fix (minimal depth: inside existing component boundaries). Branch 79-gxs-pockets.
 
 ---
+
+## Issue #79: Pull Request #81 Opened, Comment Posted
+**Timestamp**: 2026-12-05T06:49:19Z
+**User Input**: (none new; continuation of "Review and resolve issues." / "Review Gthub issues.", logged above)
+**AI Response**: "Opened PR #81 (79-gxs-pockets into main; refers to #79 without closing it, because the stored GXS statements still need re-reading) and posted a comment on #79 saying what was wrong, what the PR fixes and the two steps left for the owner (merge and deploy; re-read the stored GXS statements, which needs a small new tool because the backfill cannot). Both texts were scanned for real account data first; none is in them. Regression check: the existing check-extraction tool with the new prompt patched in read back exactly the stored transactions and accounts for the 9 sampled statements that ran; 4 more were refused by the model API because the Gemini project's prepaid credit ran out during the check (the ledger estimates this session's 13 reads at about 0.14 USD), which also stops the live app's statement reading, categorisation and embeddings until the owner tops it up. Nothing merged, released or deployed."
+**Context**: Issue #79, PR opened. Awaiting the owner: top up the Gemini credit; decide on the re-read tool; merge and deploy when wanted.
+
+---
