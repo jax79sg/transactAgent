@@ -25,7 +25,11 @@ from datetime import datetime
 from sqlalchemy import Connection, text
 from sqlalchemy.orm import Session
 
-from ingestion_worker.accounts.normalize import bank_key
+from ingestion_worker.accounts.normalize import (
+    bank_key,
+    identifier_is_a_name,
+    normalize_identifier,
+)
 from ingestion_worker.backfill import duplicates as backfill_duplicates
 from ingestion_worker.backfill import export
 from ingestion_worker.backfill.service import (
@@ -177,6 +181,14 @@ def render_plan(plan: RereadPlan) -> str:
     return "\n".join(lines)
 
 
+def _shown_name(identifier: str | None) -> str:
+    """RR-4 (amended for WR-72): a pocket's whole name, so the owner can see whether two pockets kept their names apart;
+    an account number's last four characters only."""
+    if not identifier:
+        return "(none)"
+    return identifier if identifier_is_a_name(normalize_identifier(identifier) or "") else identifier[-4:]
+
+
 def sample_read(db: Session, plan: RereadPlan) -> str:
     """RR-4: read the most recently ingested located statement with the current extraction; refuse if it fails."""
     sample = max(plan.located, key=lambda s: (s.processed_at, s.statement_id))
@@ -187,9 +199,9 @@ def sample_read(db: Session, plan: RereadPlan) -> str:
         )
     if isinstance(result, extraction.NoActivity):
         return f"Sample read of {sample.file.name}: read, with no transactions on it."
-    tails = [(s.account_identifier or "")[-4:] or "(none)" for s in result.sections]
+    names = [_shown_name(s.account_identifier) for s in result.sections]
     return (
-        f"Sample read of {sample.file.name}: {len(result.sections)} account(s) {tails}, "
+        f"Sample read of {sample.file.name}: {len(result.sections)} account(s) {names}, "
         f"{len(result.transactions)} transaction(s). Check this looks right before you confirm."
     )
 

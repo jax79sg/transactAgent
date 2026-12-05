@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
+from ingestion_worker.config import settings
 from ingestion_worker.extraction.service import (
     ExtractionFailure,
     NoActivity,
@@ -829,3 +830,135 @@ class TestNoActivityStatements:
 
         assert isinstance(result, ExtractionFailure)
         assert "bank name" in result.reason.lower()
+
+
+def _pocket(name: str, balance: float | None, *, closing_date: str = "2026-01-31", currency: str | None = None) -> dict:
+    section = {
+        "account_identifier": name, "account_type": "deposit", "closing_balance": balance,
+        "closing_balance_date": closing_date if balance is not None else None,
+        "transactions": [_txn("2026-01-15", f"{name} A"), _txn("2026-01-28", f"{name} B")],
+    }
+    if currency:
+        section["currency"] = currency
+    return section
+
+
+def _main() -> dict:
+    return {"account_identifier": "888-123456-7", "account_type": "deposit", "closing_balance": 1.0,
+            "closing_balance_date": "2026-01-31", "transactions": [_txn("2026-01-20", "INTEREST", direction="in")]}
+
+
+def _reads(*responses: dict | str):
+    """The PDF step plus a model that gives these replies in turn; returns the patches and the model mock."""
+    replies = [r if isinstance(r, str) else json.dumps(r) for r in responses]
+    return (
+        patch("ingestion_worker.extraction.service._pdf_to_page_images", return_value=[b"fake-page-bytes"]),
+        patch("ingestion_worker.extraction.service.extract_statement_raw", side_effect=replies),
+    )
+
+
+class TestPocketNameClash:
+    """WR-72 (issue #79): two pockets that come back with the same name would be merged by BR-37 and one closing
+    balance lost, so that read is not used: the statement is read again with the escalation model."""
+
+    CLASH: ClassVar[dict] = _sectioned(_main(), _pocket("holiday Boost Pocket", 0.0), _pocket("holiday Boost Pocket", 50.0))
+    APART: ClassVar[dict] = _sectioned(_main(), _pocket("Holiday Boost Pocket", 0.0), _pocket("holiday Boost Pocket", 50.0))
+
+    def test_a_clash_is_read_again_with_the_escalation_model_and_that_read_is_used(self):
+        p1, p2 = _reads(self.CLASH, self.APART)
+        with p1, p2 as model:
+            result = extract_statement(b"fake-pdf-bytes")
+
+        assert not isinstance(result, ExtractionFailure)
+        assert [s.account_identifier for s in result.sections] == ["888-123456-7", "Holiday Boost Pocket", "holiday Boost Pocket"]
+        assert [s.closing_balance for s in result.sections][1:] == [Decimal("0.0"), Decimal("50.0")]
+        assert model.call_count == 2
+        assert model.call_args_list[0].kwargs.get("model") is None  # the first read uses the configured model
+        assert model.call_args_list[1].kwargs["model"] == settings.gemini_escalation_model
+
+    def test_names_that_differ_only_in_spaces_are_the_same_name(self):
+        spaced = _sectioned(_main(), _pocket("holiday Boost Pocket", 0.0), _pocket("holiday BoostPocket", 50.0))
+        p1, p2 = _reads(spaced, self.APART)
+        with p1, p2 as model:
+            extract_statement(b"fake-pdf-bytes")
+
+        assert model.call_count == 2
+
+    def test_a_clash_in_every_read_is_a_failure_after_three_reads_and_nothing_is_merged(self):
+        last = json.dumps(self.CLASH) + " "
+        p1, p2 = _reads(self.CLASH, self.CLASH, last)
+        with p1, p2 as model:
+            result = extract_statement(b"fake-pdf-bytes")
+
+        assert isinstance(result, ExtractionFailure)
+        assert "holiday Boost Pocket" in result.reason
+        assert "same name" in result.reason
+        assert "next run" in result.reason
+        assert result.raw_response == last
+        assert model.call_count == 3
+        assert all(c.kwargs["model"] == settings.gemini_escalation_model for c in model.call_args_list[1:])
+
+    def test_an_escalation_read_that_fails_is_followed_by_the_next(self):
+        p1, p2 = _reads(self.CLASH, "not json at all", self.APART)
+        with p1, p2 as model:
+            result = extract_statement(b"fake-pdf-bytes")
+
+        assert not isinstance(result, ExtractionFailure)
+        assert [s.account_identifier for s in result.sections][1:] == ["Holiday Boost Pocket", "holiday Boost Pocket"]
+        assert model.call_count == 3
+
+    def test_an_escalation_error_is_followed_by_the_next_read(self):
+        p1 = patch("ingestion_worker.extraction.service._pdf_to_page_images", return_value=[b"fake-page-bytes"])
+        p2 = patch(
+            "ingestion_worker.extraction.service.extract_statement_raw",
+            side_effect=[json.dumps(self.CLASH), RuntimeError("model not found"), json.dumps(self.APART)],
+        )
+        with p1, p2 as model:
+            result = extract_statement(b"fake-pdf-bytes")
+
+        assert not isinstance(result, ExtractionFailure)
+        assert model.call_count == 3
+
+    @pytest.mark.parametrize(
+        ("first", "second"),
+        [
+            # account numbers are left to BR-37 (a Trust Bank account comes back like this on ordinary statements)
+            ({"account_identifier": "1234", "closing_balance": 10.0}, {"account_identifier": "1234", "closing_balance": 20.0}),
+            # names that differ only in case are two names
+            ({"account_identifier": "Holiday Boost Pocket", "closing_balance": 0.0},
+             {"account_identifier": "holiday Boost Pocket", "closing_balance": 50.0}),
+            # one table split in two: the same name with the same balance
+            ({"account_identifier": "holiday Boost Pocket", "closing_balance": 50.0},
+             {"account_identifier": "holiday Boost Pocket", "closing_balance": 50.0}),
+            # a balance is missing, so nothing would be lost
+            ({"account_identifier": "holiday Boost Pocket", "closing_balance": 50.0},
+             {"account_identifier": "holiday Boost Pocket", "closing_balance": None}),
+            # different currencies are different accounts
+            ({"account_identifier": "holiday Boost Pocket", "closing_balance": 50.0, "currency": "SGD"},
+             {"account_identifier": "holiday Boost Pocket", "closing_balance": 70.0, "currency": "USD"}),
+        ],
+        ids=["account-numbers", "case-differs", "same-balance", "missing-balance", "other-currency"],
+    )
+    def test_no_second_read_when_nothing_would_be_lost(self, first, second):
+        sections = [
+            _pocket(f["account_identifier"], f["closing_balance"], currency=f.get("currency")) for f in (first, second)
+        ]
+        p1, p2 = _reads(_sectioned(_main(), *sections))
+        with p1, p2 as model:
+            result = extract_statement(b"fake-pdf-bytes")
+
+        assert not isinstance(result, ExtractionFailure)
+        assert len(result.sections) == 3
+        assert model.call_count == 1
+
+    def test_the_same_name_and_balance_on_different_dates_is_a_clash(self):
+        dated = _sectioned(
+            _main(),
+            _pocket("holiday Boost Pocket", 50.0, closing_date="2026-01-31"),
+            _pocket("holiday Boost Pocket", 50.0, closing_date="2026-01-30"),
+        )
+        p1, p2 = _reads(dated, self.APART)
+        with p1, p2 as model:
+            extract_statement(b"fake-pdf-bytes")
+
+        assert model.call_count == 2

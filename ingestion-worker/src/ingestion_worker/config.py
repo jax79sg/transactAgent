@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     # verified against the real failing statement (3/3 clean runs, 0 invalid dates) to
     # not exhibit this -- see aidlc-docs/audit.md.
     gemini_model: str = "gemini-3.5-flash-lite"
+    # WR-72 (issue #79): a statement read in which two accounts come back with the same pocket name and different
+    # closing balances is read again with this stronger model (it must support image input too). On 2026-12-05
+    # gemini-3.5-flash-lite gave two pockets whose names differ only in case the same name in 7 of 10 reads of a
+    # real statement; gemini-3.5-flash read it correctly 3 times in 3. Used only on such a clash.
+    gemini_escalation_model: str = "gemini-3.5-flash"
     # Issue #28 (Model Cost Page): what a Gemini call costs, in USD per million tokens, used to price each call as it
     # is recorded (transactagent_db.model_usage). Google's price list for gemini-3.5-flash-lite and gemini-embedding-2
     # as checked 2026-10-07; change them together with gemini_model / gemini_embedding_model.

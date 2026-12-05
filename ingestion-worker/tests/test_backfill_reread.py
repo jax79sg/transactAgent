@@ -325,7 +325,10 @@ class TestReread:
         assert data["statements_wiped"] == 2 and data["statements_reingested"] == 2
         assert [k["id"] for k in data["statements_kept_missing_pdf"]] == [h.ids.gone]
         printed = "\n".join(h.output)
-        assert "Sample read of gxs-2026-10.pdf: 3 account(s) ['56-7', 'cket', 'cket'], 4 transaction(s)" in printed
+        assert (
+            "Sample read of gxs-2026-10.pdf: 3 account(s) ['56-7', 'Alpha Boost Pocket', 'rainy day fund Boost Pocket'], "
+            "4 transaction(s)"
+        ) in printed
         assert f"Next: finish --backup {outcome.backup_folder}" in printed
 
     def test_only_the_chosen_statement_is_read_again(self, h):
