@@ -4606,3 +4606,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Functional Design Part 1 (plan), waiting for answers.
 
 ---
+
+## U1 Functional Design Questions Answered
+**Timestamp**: 2026-12-05T07:33:46Z
+**User Input**: "done"
+**AI Response**: "Read the answers in the plan: Question 1 = A (the throwaway stack may use at most 6 GB of memory and 4 CPUs in total; the preflight requires 8 GB free) and Question 2 = A (pin the vector database to the image digest the live vector-database container runs, read once with docker inspect, metadata only). No ambiguity and no conflict with the decisions, so no follow-up questions. Before reading them, checked that the working tree was as left: other sessions work in their own worktrees; this checkout was at 56ba101 matching GitHub, with only the plan's answers changed. Generating the three Functional Design artifacts for U1."
+**Context**: Construction, U1 Harness core, Functional Design, answers received; Part 2 (artifacts) starting.
+
+---
+
+## U1 Functional Design Artifacts Generated; Approval Requested
+**Timestamp**: 2026-12-05T07:36:08Z
+**User Input**: (none new; continuation after "done", logged above)
+**AI Response**: "Generated the U1 Functional Design artifacts in aidlc-docs/construction/pentest/u1-harness-core/functional-design/. domain-entities.md: run identity, resource budget (Q1 A: at most 6 GB and 4 CPUs, 8 GB free required), live identity learned from the repository's compose file, stack configuration and violations, guard policy and decisions, seed specification and feature check, stub setup and request log, preflight, isolation and teardown results, typed errors, invariants. business-rules.md: 98 numbered rules in 17 groups (run identity RN, live identity LV, linter L-01 to L-16, parity PA, guard G-01 to G-12 with independent allowlist and denylist, marker MK, secrets SC, seed SD, stubs ST, certificate spike CS, isolation IS, resource budget RB, vector-database version VD per Q2 A, preflight PF, build BD, teardown TD, phases PH), each to be named by a test, and requirement coverage. business-logic-model.md: three Mermaid diagrams (run phases, guard decision, teardown and cleanup), all validated, each with a text alternative; preflight, linter, seed, stub and isolation flows; the table of refinements to the approved component methods (pointer appended to component-methods.md); validation against PT-FR-1 to 3 and PT-NFR-1 to 3. Rule ids cross-checked: every referenced id is defined. Nothing was built, pulled or run; the live stack was not touched."
+**Context**: Construction, U1 Harness core, Functional Design complete, at the approval gate. Approval prompt (logged before asking): "Functional Design Complete - U1 Harness core. Please examine the functional design artifacts at aidlc-docs/construction/pentest/u1-harness-core/functional-design/. Options: Request Changes; Continue to Next Stage (Infrastructure Design for U1)."
+
+---
