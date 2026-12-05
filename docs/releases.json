@@ -1,5 +1,10 @@
 [
   {
+    "version": "1.4.1",
+    "date": "2026-12-05",
+    "summary": "Savings pockets (GXS Boost Pockets) are read as accounts of their own; a maintenance command re-reads one bank's statements"
+  },
+  {
     "version": "1.4.0",
     "date": "2026-11-16",
     "summary": "Ingestion reports what the Drive scan skips; statements with no activity are skipped, not failed"

@@ -4430,3 +4430,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79, Part 2 (re-read tool), Construction at standard depth inside the Ingestion Worker. Branch 79-gxs-pockets, PR #81.
 
 ---
+
+## Merge and Deploy PR #81 as Release 1.4.1
+**Timestamp**: 2026-12-05T07:58:47Z
+**User Input**: "Yes, merge & deploy"
+**AI Response**: "Read as approval to merge PR #81 and deploy it. CI on #81 was green (16 of 16). Following RELEASING.md, as for 1.3.0 the release changes go on the same pull request before merging: VERSION 1.4.1 (PATCH: a fix; the re-read command is an operator tool and needs no action on upgrade), the guide's stamp, an Ingestion bullet on savings pockets, What's new in 1.4.1 with 1.4.0 moved to Earlier releases, and the snapshot (docs/v1.4.1/, releases.json, releases.html). guide.py check ok; scripts/tests 54 passed. Next: CI green again, merge, tag v1.4.1, then rebuild and recreate the frontend, API and worker from main (database and vector database untouched) after checking nothing is in flight, and verify. The re-read itself is NOT part of this: it waits for the Gemini credit and the owner's go-ahead."
+**Context**: Release 1.4.1 (fix: issue #79). Merge, tag and deployment are recorded in a follow-up entry once done.
+
+---
