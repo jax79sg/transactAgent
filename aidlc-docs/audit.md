@@ -4654,3 +4654,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Infrastructure Design complete, at the approval gate. Approval prompt (logged before asking): "Infrastructure Design Complete - U1 Harness core. Please examine the infrastructure design at aidlc-docs/construction/pentest/u1-harness-core/infrastructure-design/. Options: Request Changes; Continue to Next Stage (Code Generation)."
 
 ---
+
+## Leak-Check Gate Slip Corrected (U1 Infrastructure Design commit 4154248)
+**Timestamp**: 2026-12-05T07:59:51Z
+**User Input**: (none new)
+**AI Response**: "The pre-commit and pre-push leak checks for commit 4154248 reported one hit, but the command chain piped the tool's output through tail, which hid its exit status, so the commit and push went ahead. The hit was shape detector S-02 (grouped digits) on a diagram label in deployment-architecture.md listing the live stack's three published port numbers separated by spaces. Those numbers are already public in the repository's docker-compose.yml; no bank data, name or credential was involved. Fixed: the label now separates the numbers with commas (diagram re-validated), and every leak-check gate from now on tests the tool's own exit status (no pipe) and scans the commits about to be pushed. The old line stays in the branch history as one reviewed false positive; history was not rewritten (that would need the owner's agreement to force-push)."
+**Context**: Construction, U1 Harness core, Infrastructure Design; process correction.
+
+---
