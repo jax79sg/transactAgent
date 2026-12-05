@@ -4566,3 +4566,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U0 Evidence core, Code Generation Part 2, Part B complete. Approval prompt (logged before asking): "Owner Stop 2. Review Part B (the register): aidlc-docs/construction/pentest/u0-evidence-core/code/code-summary.md and pentest/src/pentest/register.py. Options: Request Changes; Continue to Part C (validator, command line, CI, documents, Steps 17 to 24)."
 
 ---
+
+## U0 Owner Stop 2 Approved; Part C (Validator, CLI, CI, Documents) Begins
+**Timestamp**: 2026-12-05T06:31:42Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of Part B (the register, Steps 10 to 16, commit 11b15f6) including the refinements listed in code-summary.md and business-rules.md section 13. No changes requested. Checked first that nothing moved while the session was idle: branch at 11b15f6 locally and on GitHub, working tree clean apart from the hook-maintained usage files, PRs #77 and #78 still open. Proceeding to Part C: Steps 17 to 24 (validator V-01 to V-18, the validate and schema commands and schema.json, the rule-coverage meta-test and the worked example, the CI workflow, the README and code summary, final verification and the pull request), stopping at Owner Stop 3."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Part C starting.
+
+---
+
+## U0 Code Generation Part C Built and Verified
+**Timestamp**: 2026-12-05T06:39:39Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Executed Steps 17 to 22. validator.py implements V-01 to V-18 in the order of the logic model (structure first; git at the target commit with V-08 skipped behind one V-16 cause when the commit cannot be read; suite binding both ways; leak scan of every text field; run consistency when a run is supplied); every problem names rule, finding and field with a fixed sentence and never register text. A register built only through the real operations, in a temporary repository holding the cited file, validates with no problem at all; each rule is then broken one way at a time. The CLI gained validate (exit 0, 1, 2) and schema (--write, --check); suite and run inputs are simple JSON files documented in the README for U2. schema.json is generated from the models and checked by a test and by CI. test_rule_coverage.py reads the 83 rule ids from business-rules.md and fails if any is not named by a test (the first run found LP-1, LP-2, LP-3, LP-5 and RG-9 unnamed; tests were added: LP-1 checks the real repository's ignore rule, LP-2 checks the real local file's permissions without reading it and is skipped in CI, LP-3 checks the check never rewrites the file, LP-5 checks diff mode as the pre-commit check). The worked example from the logic model runs end to end. CI workflow .github/workflows/test-pentest.yml mirrors the existing ones with full history, ruff pinned to 0.17.6, pytest, schema --check and the shapes-only leak check. One real defect found by a test and fixed: a folder that is not a repository was reported as a missing commit. The session scratch folder had been cleared during the pause, so Part C used the project's .venv and the cached ruff 0.17.6 binary; nothing was downloaded. 849 tests pass with no warnings; ruff clean; leak check clean. Refinements listed in code-summary.md (Part C) with a rule-to-test map."
+**Context**: Construction, U0 Evidence core, Code Generation Part 2, Steps 17 to 22 complete; Step 23 (verification and pull request) in progress.
+
+---
