@@ -49,7 +49,10 @@ pockets than that.
   inside the running worker: each split into the main account plus every pocket, all rows kept, and in the latest
   month the closing balances add up to the statement's printed total. Two reads of the same PDF differed once in the
   case of a pocket name's first letter (see risks).
-- A read-only comparison on a sample of other banks' statements, to check that no account split is invented.
+- A read-only comparison (the existing `check-extraction` tool, new prompt patched in) on a round-robin sample of
+  14 statements across banks: the 9 that ran read back exactly the transactions stored, with the same accounts (the
+  one real two-account statement still split in two, nothing else split). 4 could not run because the model API
+  refused further calls (the Gemini project's prepaid credit ran out during the check); 1 has no PDF in Drive.
 
 ## Risks and limits
 
@@ -63,9 +66,11 @@ pockets than that.
 ## Not done here (needs the owner)
 
 - **The 21 GXS statements already stored are not re-read by this change.** Their pocket rows stay under the main
-  account until they are re-read. The existing backfill re-reads only statements with no account (it would fix the
-  July 2026 statement, not the others), so a scoped re-read of chosen statements, keeping manual corrections, is a
-  follow-up for the owner to decide.
+  account until they are re-read. The existing backfill re-reads only statements that have no account and whose
+  stored Drive file still exists. The one GXS statement with no account (July 2026) fails the second test: its stored
+  Drive file id is gone and the same PDF is now in Drive under a new id, which the Drive scan skips as already
+  stored. So the backfill would re-read no GXS statement, and a scoped re-read of chosen statements (matched by
+  content, keeping manual corrections) is a follow-up for the owner to decide.
 - Merging, releasing and deploying: only on the owner's request.
 
 ## Steps
@@ -74,7 +79,7 @@ pockets than that.
 - [x] Prompt fix, naming fix, tests.
 - [x] Worker suite and ruff.
 - [x] Read-only check of the new prompt on real GXS statements.
-- [ ] Read-only comparison on other banks' statements.
+- [x] Read-only comparison on other banks' statements (9 of 14 ran; see above).
 - [ ] Push the branch and open the pull request (refers to #79; does not close it, because stored statements still
       need re-reading).
 - [ ] Comment on #79 with what was found and what is left.
