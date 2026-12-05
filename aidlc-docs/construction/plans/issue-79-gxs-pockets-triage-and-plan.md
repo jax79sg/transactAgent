@@ -83,3 +83,57 @@ pockets than that.
 - [x] Push the branch and open the pull request (#81; refers to #79, does not close it, because stored statements
       still need re-reading).
 - [x] Comment on #79 with what was found and what is left.
+
+---
+
+# Part 2: re-reading the stored statements (`backfill reread`)
+
+**Requested**: 2026-12-05, "Yes, build it" (to: build a tool to re-read the stored GXS statements).
+**Depth**: standard. A new command of the existing Backfill Tool (Ingestion Worker), built from its existing parts:
+the verified backup, the typed confirmation, the shared delete cascade (WR-68), the ordinary re-ingest run in
+backfill mode, and `finish` (manual corrections re-applied by statement content hash, completion report). No new
+table, migration, API or screen. **Building it is not running it**: the real run changes live data and waits for the
+owner's go-ahead (and for the Gemini credit to be topped up).
+
+## Why the existing `run` cannot do it
+
+`run` wipes only statements that have no account sections yet and whose stored Drive file id is still in the folder
+(WR-53). Every GXS statement but one has sections, and that one's PDF is now in Drive under a new file id.
+
+## Rules
+
+| Id | Rule |
+|---|---|
+| RR-1 | **Scope.** `--bank NAME` chooses every stored statement whose bank name has the same bank key as `NAME` (the account-matching key: case, punctuation and generic words such as "Bank" ignored). `--statement ID` (repeatable) narrows it to those statements; an id outside the bank's statements refuses the whole command. No match refuses. |
+| RR-2 | **The PDF must be in Drive, proven by content.** For each chosen statement the candidates are its own Drive file id and every Drive file id an ingestion run recorded against it (a file skipped as an exact copy records the statement it duplicates), newest first. The first candidate that is in the Drive folder now and whose SHA-256 equals the statement's stored content hash is its PDF. A statement with none is **kept** and listed, never wiped (it could not be re-created). A download error refuses the command. |
+| RR-3 | **Dry run** (`--dry-run`): pre-flight (same refusals as `run`), scope, locating, the counts of what would be discarded (same as `run`) and the probable-duplicate skip plan, printed. Changes nothing (the session is read-only) and calls no model. |
+| RR-4 | **Sample read before anything changes.** The most recently ingested located statement is read with the current extraction; if that read fails (for example the model API refuses calls) the command refuses before the backup. Printed: the number of accounts and transactions, and the last four characters of each account identifier. |
+| RR-5 | **Backup.** The same verified backup as `run` (every backed-up table, downloaded back and checksummed), in a Drive folder named `pre-reread-<UTC timestamp>`, with the manifest keys `finish` and `restore` read (`wipe_set_statement_ids`, `kept_missing_pdf`, `dry_run`, `created_at`) plus `reread_bank`. |
+| RR-6 | **Typed confirmation**: exactly `RE-READ <n> STATEMENTS`. Anything else changes nothing. |
+| RR-7 | **Wipe**, in one transaction: the planned probable-duplicate skips are registered, then the shared cascade deletes the located statements and everything that depends on them; if it deleted a different number of statements or transactions from the dry run, it is rolled back and refused. Accounts, account keys and balances are never touched (BR-50). |
+| RR-8 | **Search vectors.** Only the deleted transactions' vectors are deleted (in batches, up to three attempts); the collection is not recreated and no other transaction is re-embedded. A failure is reported, not fatal: unused vectors are harmless (as for the Statement Removal Handler). |
+| RR-9 | **Re-ingest**: an ordinary run in backfill mode, as `run` does. Afterwards every wiped statement whose content was not re-created is listed with what the run recorded for its file; the next normal ingestion run reads it again (its hash is no longer stored), and `finish` can be run again then. |
+| RR-10 | **Then** `finish --backup pre-reread-<timestamp>` re-applies the manual corrections and writes the report, and `restore --backup ...` undoes it, both exactly as for `run`. The runbook's rule applies: stop the worker first, start it after `finish`. |
+
+## Steps
+
+- [x] `backfill/reread.py` and the `reread` command; `backup_folder_name` takes the folder prefix.
+- [x] Tests on a real PostgreSQL with the fake Drive (`tests/test_backfill_reread.py`, 20): scope and refusals,
+      locating by content (a file re-uploaded under a new id, a changed file), dry run changes nothing and calls no
+      model, sample-read refusal, wrong confirmation, unverifiable backup, a wipe that differs from the dry run, the
+      end-to-end re-read of converted statements with `finish`, other banks and kept statements untouched, vectors
+      deleted only for the wiped rows, a statement that fails to re-read is listed, vector batches, the command line.
+- [x] Worker suite (802) and ruff; eight deliberate breakages of the safety rails each caught (the first pass missed
+      the dry-run-count check; a test was added).
+- [x] Dry run against the live data, read-only (READ ONLY transaction, no model call), with this branch's code in a
+      one-off worker container: every GXS statement was located by content, the July 2026 one through the file id a
+      run recorded as its exact copy; none had to be kept. No recategorization proposal it would discard is pending.
+- [x] Runbook in the code summary (`construction/ingestion-worker/code/account-balance-summary.md`); push to PR #81 and update its text.
+
+## What a re-read discards (checked on the live data)
+
+Besides the statements' own rows, the shared cascade deletes recategorization jobs started by a manual correction on
+one of their transactions, and those jobs' proposals, which are about other statements' transactions. On the live
+data every such job is completed and every such proposal already approved, auto-applied or rejected. The app lists
+only pending proposals and nothing reads finished ones back (no undo, no suppression of a rejected suggestion), so
+deleting them changes no category and nothing on screen; the categories they applied stay on the transactions.

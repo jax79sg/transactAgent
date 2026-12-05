@@ -48,8 +48,8 @@ def _sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def backup_folder_name(now: datetime | None = None) -> str:
-    return f"{BACKUP_FOLDER_PREFIX}{(now or datetime.now(UTC)).strftime('%Y%m%dT%H%M%SZ')}"
+def backup_folder_name(now: datetime | None = None, *, prefix: str = BACKUP_FOLDER_PREFIX) -> str:
+    return f"{prefix}{(now or datetime.now(UTC)).strftime('%Y%m%dT%H%M%SZ')}"
 
 
 def build_backup(conn: Connection, *, extra_manifest: dict) -> BackupArtifact:

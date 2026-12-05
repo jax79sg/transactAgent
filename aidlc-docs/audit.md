@@ -4422,3 +4422,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79, PR opened. Awaiting the owner: top up the Gemini credit; decide on the re-read tool; merge and deploy when wanted.
 
 ---
+
+## Issue #79 Part 2: Re-read Tool Built (`backfill reread`)
+**Timestamp**: 2026-12-05T07:41:50Z
+**User Input**: "Yes, build it"
+**AI Response**: "Read as approval to build (not run) a tool that re-reads the stored GXS statements while keeping manual corrections. Designed it as a new Backfill Tool command reusing the existing verified backup, typed confirmation, shared delete cascade, backfill-mode re-ingest and finish/restore; rules RR-1 to RR-10 in the issue's plan. New: scope by bank key (optionally narrowed by statement), each PDF proven by content in Drive (own file id or a file id a run recorded as its exact copy), a sample model read before anything changes (refuses if it fails, which matters while the Gemini credit is used up), a pre-reread-<timestamp> backup, confirmation RE-READ <n> STATEMENTS, only the wiped rows' search vectors deleted, and a list of statements not read back. 20 tests on a real PostgreSQL with the fake Drive; worker suite 802 passed, ruff clean; eight deliberate breakages each caught (one gap found and closed with a test). Dry run on the live data with this branch's code in a one-off worker container (read-only transaction, no model call): every GXS statement located by content, none kept; the recategorization jobs and proposals it would discard are all finished, and the app never reads finished ones back. Runbook added to account-balance-summary.md. Not run for real: it needs the fixed prompt deployed, the Gemini credit topped up and the owner's go-ahead (and the owner types the confirmation)."
+**Context**: Issue #79, Part 2 (re-read tool), Construction at standard depth inside the Ingestion Worker. Branch 79-gxs-pockets, PR #81.
+
+---

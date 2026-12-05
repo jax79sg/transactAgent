@@ -68,3 +68,42 @@ All commands run through `docker compose` from the project root. **Stop the work
 ## Amendment: issues #65-#70 (2026-11-15)
 
 `accounts/normalize.py` gained `identifier_is_a_name`, `identifier_in_words` and a branch in `default_account_name` (issue #66, see `business-rules.md`). `tests/test_account_name_migration.py` runs migration 0022's SQL and the Python on a real database over 14 identifiers and requires them to agree. Matching is unchanged: `DBS`, `DBS / POSB` and `POSB` remain separate bank keys and the owner merges them (issue #65 is answered in the Frontend, which now tells the owner).
+
+## Amendment: issue #79, re-reading one bank's statements (2026-12-05)
+
+`run` re-reads only statements with no account sections. Issue #79 needed already-converted statements read again
+(every GXS pocket had been folded into the main account), so the Backfill Tool gained `reread`
+(`backfill/reread.py`, rules RR-1 to RR-10 in `aidlc-docs/construction/plans/issue-79-gxs-pockets-triage-and-plan.md`).
+It is `run`'s flow with a different choice of statements: one bank's (by bank key, optionally narrowed with
+`--statement`), each PDF **proven by content** in Drive (its own file id, or a file id an ingestion run recorded as an
+exact copy of it). Before anything changes it reads one statement with the model and refuses if that read fails. The
+backup goes to `pre-reread-<UTC timestamp>`; the confirmation is `RE-READ <n> STATEMENTS`. Only the wiped
+transactions' search vectors are deleted (the collection is not recreated). Afterwards it lists any statement that
+was not read back. `finish` and `restore` work on its backup unchanged. Tests: `tests/test_backfill_reread.py`
+(20, real PostgreSQL, fake Drive); eight deliberate breakages of its safety rails are each caught.
+
+What a re-read discards, besides the statements' own rows: recategorization jobs started by a manual correction on one
+of its transactions, and their proposals (which are about other statements' transactions). The app shows only
+pending proposals and nothing reads finished ones back, so losing finished ones changes no category and nothing on
+screen. A pending one would be lost from the review panel; the dry run counts them.
+
+### Runbook (with the owner's go-ahead; needs the fixed prompt deployed and the model API accepting calls)
+
+1. Deploy the worker with the fixed prompt (merge the pull request, rebuild and recreate `ingestion-worker`).
+2. `docker compose stop ingestion-worker`
+3. **Look first, change nothing**: `docker compose run --rm ingestion-worker python -m ingestion_worker.backfill reread --bank "GXS Bank" --dry-run`
+   Read-only (a READ ONLY transaction) and no model call. Shows what would be wiped, the manual corrections that
+   `finish` will put back, what would be discarded, and any statement kept because its PDF is not in Drive.
+4. **The re-read**, in a real terminal (the owner types the confirmation):
+   `docker compose run --rm ingestion-worker python -m ingestion_worker.backfill reread --bank "GXS Bank"`
+   It prints the sample read (accounts and transactions of the most recent statement): check it, because the
+   confirmation comes after the verified backup. Then type exactly `RE-READ <n> STATEMENTS`.
+5. If it lists statements that were not read back (for example the model API refused calls), they are read by the
+   next ingestion run once the cause is fixed; run `finish` after that run too.
+6. `docker compose run --rm ingestion-worker python -m ingestion_worker.backfill finish --backup pre-reread-<timestamp>`
+7. `docker compose start ingestion-worker` (it embeds the new transactions in the background).
+8. Check the accounts. If one statement's pockets came out wrong (a pocket name read with the wrong case can merge two
+   pockets, see the plan's risks), re-read just that statement with `--statement <id>` and run `finish` with that
+   re-read's backup.
+9. To undo, before anything new is ingested: `restore --backup pre-reread-<timestamp>` (replaces the backed-up tables
+   as a whole, exactly as for `run`).

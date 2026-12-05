@@ -37,4 +37,5 @@ RESTORE_INSERT_ORDER = (
 )
 
 BACKUP_FOLDER_PREFIX = "pre-backfill-"
+REREAD_FOLDER_PREFIX = "pre-reread-"  # issue #79: `reread`'s backup; `finish` and `restore` take either
 MANIFEST_FILE = "manifest.json"
