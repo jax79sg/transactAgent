@@ -4686,3 +4686,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation Part 2, Part A starting.
 
 ---
+
+## U1 Code Generation Part A Complete; Owner Stop 1 Requested
+**Timestamp**: 2026-12-05T08:42:24Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Executed Steps 1 to 11 of the U1 Code Generation plan: packages (exactly the stated list: httpx and its dependencies, pyyaml, cryptography for tests; uv 0.13.9 again), the Docker access module (compose scoped to pentest-YYYYMMDD-xxxxxx projects, removal only by the pentest.run label, a minimal inherited environment), the live-identity reader (YAML parse only, never compose, never .env), the linter and parity check, the request guard with the guarded httpx client and its self-test, the deterministic seed plan and the applier, the stub with its throwaway certificate authority, the isolation probe, the certificate-spike script, the stack manager, preflight, orchestrator, the run and cleanup commands, the generated compose file, the three Dockerfiles, the runner's pinned requirements, a .dockerignore keeping the literals file out of builds, and the rule-coverage meta-test extended to U1's 98 rules (every one named by a test). 1,026 tests pass (175 new); ruff clean over src, tests and stack; schema in step; the leak check clean. The real compose file was rendered with docker compose config (starts nothing) and passes the linter and the parity check, after one refinement found that way: L-12 now allows only the guard's own denylist variables to name the live stack. Other refinements are in aidlc-docs/construction/pentest/u1-harness-core/code/code-summary.md. No container has run and no image has been pulled."
+**Context**: Construction, U1 Harness core, Code Generation Part 2, Part A complete. Approval prompt (logged before asking): "Owner Stop 1. Review Part A (code and unit tests, no containers): aidlc-docs/construction/pentest/u1-harness-core/code/code-summary.md and pentest/. Options: Request Changes; Continue to Part B, Step 12 (the certificate spike, which builds the stub, API and worker images and runs on an internal network; your yes to this reply covers that one spike run only)."
+
+---
