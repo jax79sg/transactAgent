@@ -4598,3 +4598,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U0 Evidence core complete; U1 Harness core starting.
 
 ---
+
+## U1 Functional Design Plan Written; Questions Asked
+**Timestamp**: 2026-12-05T06:48:03Z
+**User Input**: (none new; continuation after "Continue.", logged above)
+**AI Response**: "Created branch security/pentest-u1-harness-core stacked on the U0 branch. Read the U1 unit definition, components C1 to C5 and C12, decisions D3 to D8, the requirements PT-FR-1 to 3 and PT-NFR-1 to 3, the database models the seed must cover, and the structure of the repository's docker-compose.yml (container names, host ports, network, volumes, default database name, image tags, environment variable names; .env and the running stack were not read). Wrote aidlc-docs/construction/plans/pentest-u1-harness-core-functional-design-plan.md with 16 decisions explained (mirrored services plus stub, seed and runner; project name pentest-<run id>; two internal networks app and control; live identity from the compose file only; numbered linter rules L and guard rules G; the synthetic marker set before the API starts; per-run secrets held in memory; a deterministic seed covering every table family with about 2,000 transactions; stubs on the real hostnames with a throwaway certificate authority and base-URL overrides; the certificate spike with fail-closed limitations; the isolation proof; preflight per Q3 = C; build records; teardown with a leftover check; phases and exit statuses) and two questions for the owner: the resource budget for the throwaway stack, and whether to pin the vector database to the digest the live container runs (read once with docker inspect, metadata only) or to the registry's latest. Nothing was built, pulled or run; the live stack was not touched."
+**Context**: Construction, U1 Harness core, Functional Design Part 1 (plan), waiting for answers.
+
+---
