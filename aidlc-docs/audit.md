@@ -4694,3 +4694,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation Part 2, Part A complete. Approval prompt (logged before asking): "Owner Stop 1. Review Part A (code and unit tests, no containers): aidlc-docs/construction/pentest/u1-harness-core/code/code-summary.md and pentest/. Options: Request Changes; Continue to Part B, Step 12 (the certificate spike, which builds the stub, API and worker images and runs on an internal network; your yes to this reply covers that one spike run only)."
 
 ---
+
+## U1 Owner Stop 1 Approved; Certificate Spike Authorised
+**Timestamp**: 2026-12-05T09:28:37Z
+**User Input**: "Approve"
+**AI Response**: "Read as approval of Part A (code and unit tests) and as the yes to one certificate-spike run (Step 12) only: build the stub, API and worker images, start only the stub on an internal network, run stack/spike.py inside throwaway API and worker containers, record which client libraries trust the throwaway authority, tear down and check for leftovers. No database, no runner image pull, no full run; the first full run needs its own yes and the owner's quiet confirmation."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 12 starting.
+
+---
