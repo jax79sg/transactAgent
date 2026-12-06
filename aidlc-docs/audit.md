@@ -4710,3 +4710,27 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation Part B, Step 12 complete; Step 13 (first full local run) needs the owner's yes and quiet confirmation.
 
 ---
+
+## U1 Owner Stop 3 Requested (Step 13, first full local run)
+**Timestamp**: 2026-12-05T09:32:00Z
+**User Input**: (none new)
+**AI Response**: "Reported the spike results (every library present trusts the throwaway authority; no limitation; teardown clean) and the stopped live worker (stopped 08:16:25 UTC, exit 137, not out of memory, not restarted, not caused by the spike). Approval prompt: Owner Stop 3. Reply with a yes that also confirms the live stack is quiet before the first full local run (Step 13): first-time pulls of the runner base (about 1 GB) and nginx (21.8 MB); preflight, build, database alone with the pentest-synthetic marker before the API migrates, the rest of the stack, the synthetic seed (about 2,000 transactions across every table family), the no-route-out probes from the runner, API and worker, teardown and the leftover check; at most 6 GB and 4 CPUs; each later run needs its own yes."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Owner Stop 3 (logged after the fact: the prompt was given at the end of the previous session turn).
+
+---
+
+## U1 Owner Stop 3 Approved; First Full Local Run Authorised
+**Timestamp**: 2026-12-06T02:01:29Z
+**User Input**: "run it, its quiet"
+**AI Response**: "Read as the yes to one full local run (Step 13) and the owner's confirmation that the live stack is quiet, which is what --live-quiet-confirmed records. Starting python -m pentest run --live-quiet-confirmed in the background. If it fails, teardown still runs; the cause gets fixed and the owner is asked again before any new run."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 starting.
+
+---
+
+## U1 First Full Local Run, Attempt 1 (Step 13): Refused at Build
+**Timestamp**: 2026-12-06T02:05:24Z
+**User Input**: (none new; the run was authorised by "run it, its quiet", logged above)
+**AI Response**: "Ran python -m pentest run --live-quiet-confirmed (run id 20261206-4e0605, 02:01:45 UTC). All nine preflight checks passed. The build failed after 35 seconds and the run refused with exit 2; teardown removed the five images built and left nothing. The harness kept no build output, so the cause was read from Docker's local build history (read-only): the runner base image's Python has no ensurepip, so python3 -m venv failed. Fixed stack/runner/Dockerfile (venv --without-pip, the image's pip installs into it) and verified it with a cache-only build of the runner image alone (no container, no tagged image, no new pull; exactly the locked package versions). Also: a failed docker command's error output is now kept, masked and cut to its last 400 lines, in the run's logs/failed-command.log, never in the message or run.json. 1,031 tests pass, ruff clean. Earlier the same minute, a docker ps listing of container names and status (the same facts preflight reads) showed the live stack up and healthy, the worker running again. Attempt 2 needs the owner's yes and quiet confirmation."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 1 refused; fix made; Owner Stop 3 again (approval prompt: "Reply with a yes that also confirms the live stack is quiet before attempt 2 of the first full local run; no new download except the nginx base, 21.8 MB, if the frontend build needs it, and the packages already stated").
+
+---
