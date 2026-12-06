@@ -4502,3 +4502,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79 follow-up; explanation only, nothing changed.
 
 ---
+
+## Issue #79: Which App Does the Merge
+**Timestamp**: 2026-12-06T00:22:13Z
+**User Input**: "did you mean the GXS app or this transact app?"
+**AI Response**: "This app (transactAgent), not the GXS banking app: its own web page (frontend on port 8787) > Dashboard > Balances tab > Accounts > 'Merge into...'. The merge only joins the two account records inside transactAgent; nothing at GXS changes."
+**Context**: Issue #79 follow-up; explanation only, nothing changed.
+
+---
