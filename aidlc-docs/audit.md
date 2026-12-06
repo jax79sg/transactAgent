@@ -4774,3 +4774,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation complete; awaiting the owner's approval (approval prompt: "Request Changes / Continue to Next Stage").
 
 ---
+
+## U1 Harness Core: Code Generation Approved
+**Timestamp**: 2026-12-06T09:05:00Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of U1 Code Generation (the choice 'Continue to Next Stage'). U1 Harness core is complete. Moving to U2 Baseline suite, Functional Design: loading the rule details and the U2 definition from the unit-of-work documents."
+**Context**: Construction, U1 Harness core complete (2026-12-06); next unit U2 Baseline suite.
+
+---
+
+## U2 Baseline Suite: Functional Design Plan Written; Questions Presented
+**Timestamp**: 2026-12-06T09:40:00Z
+**User Input**: (none new)
+**AI Response**: "Created branch security/pentest-u2-baseline-suite from the U1 branch. Read the unit definition, component C6, the requirements (PT-FR-5, PT-NFR-4), the application's routes, authentication, CORS and configuration, and the U1 code the suite builds on (guard, guarded client, stub, seed, runner and compose limits). Wrote the Functional Design plan with 16 decisions (two places to run, polarity, outcomes and exit statuses, triage, catalogue, twelve areas, fixtures, state and determinism, browser, model-facing, egress, the suite phase, the finding marker, the seed, the live files) and three questions: Q1 exhaustion and guessing caps (A modest recommended), Q2 the ASVS bar (A level 1 as the bar, level 2 as hardening notes, recommended), Q3 whether crafted PDFs go through the real ingestion path with an extended stub (A yes, recommended). Noted that the application is single-user, so cross-user object access has no second user to cross to. Waiting for the owner to fill in the [Answer]: tags."
+**Context**: Construction, U2 Baseline suite, Functional Design plan (approval prompt: "Fill in the three [Answer]: tags in the plan and reply done").
+
+---
