@@ -23,3 +23,6 @@ model-training/output/
 
 # Pen-test leak check: the local list of real values to refuse. Machine-local, never committed.
 pentest/.local/
+
+# Pen-test run records and container logs: local only, last 3 runs (synthetic data, never committed).
+pentest/.runs/

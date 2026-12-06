@@ -4598,3 +4598,179 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U0 Evidence core complete; U1 Harness core starting.
 
 ---
+
+## U1 Functional Design Plan Written; Questions Asked
+**Timestamp**: 2026-12-05T06:48:03Z
+**User Input**: (none new; continuation after "Continue.", logged above)
+**AI Response**: "Created branch security/pentest-u1-harness-core stacked on the U0 branch. Read the U1 unit definition, components C1 to C5 and C12, decisions D3 to D8, the requirements PT-FR-1 to 3 and PT-NFR-1 to 3, the database models the seed must cover, and the structure of the repository's docker-compose.yml (container names, host ports, network, volumes, default database name, image tags, environment variable names; .env and the running stack were not read). Wrote aidlc-docs/construction/plans/pentest-u1-harness-core-functional-design-plan.md with 16 decisions explained (mirrored services plus stub, seed and runner; project name pentest-<run id>; two internal networks app and control; live identity from the compose file only; numbered linter rules L and guard rules G; the synthetic marker set before the API starts; per-run secrets held in memory; a deterministic seed covering every table family with about 2,000 transactions; stubs on the real hostnames with a throwaway certificate authority and base-URL overrides; the certificate spike with fail-closed limitations; the isolation proof; preflight per Q3 = C; build records; teardown with a leftover check; phases and exit statuses) and two questions for the owner: the resource budget for the throwaway stack, and whether to pin the vector database to the digest the live container runs (read once with docker inspect, metadata only) or to the registry's latest. Nothing was built, pulled or run; the live stack was not touched."
+**Context**: Construction, U1 Harness core, Functional Design Part 1 (plan), waiting for answers.
+
+---
+
+## U1 Functional Design Questions Answered
+**Timestamp**: 2026-12-05T07:33:46Z
+**User Input**: "done"
+**AI Response**: "Read the answers in the plan: Question 1 = A (the throwaway stack may use at most 6 GB of memory and 4 CPUs in total; the preflight requires 8 GB free) and Question 2 = A (pin the vector database to the image digest the live vector-database container runs, read once with docker inspect, metadata only). No ambiguity and no conflict with the decisions, so no follow-up questions. Before reading them, checked that the working tree was as left: other sessions work in their own worktrees; this checkout was at 56ba101 matching GitHub, with only the plan's answers changed. Generating the three Functional Design artifacts for U1."
+**Context**: Construction, U1 Harness core, Functional Design, answers received; Part 2 (artifacts) starting.
+
+---
+
+## U1 Functional Design Artifacts Generated; Approval Requested
+**Timestamp**: 2026-12-05T07:36:08Z
+**User Input**: (none new; continuation after "done", logged above)
+**AI Response**: "Generated the U1 Functional Design artifacts in aidlc-docs/construction/pentest/u1-harness-core/functional-design/. domain-entities.md: run identity, resource budget (Q1 A: at most 6 GB and 4 CPUs, 8 GB free required), live identity learned from the repository's compose file, stack configuration and violations, guard policy and decisions, seed specification and feature check, stub setup and request log, preflight, isolation and teardown results, typed errors, invariants. business-rules.md: 98 numbered rules in 17 groups (run identity RN, live identity LV, linter L-01 to L-16, parity PA, guard G-01 to G-12 with independent allowlist and denylist, marker MK, secrets SC, seed SD, stubs ST, certificate spike CS, isolation IS, resource budget RB, vector-database version VD per Q2 A, preflight PF, build BD, teardown TD, phases PH), each to be named by a test, and requirement coverage. business-logic-model.md: three Mermaid diagrams (run phases, guard decision, teardown and cleanup), all validated, each with a text alternative; preflight, linter, seed, stub and isolation flows; the table of refinements to the approved component methods (pointer appended to component-methods.md); validation against PT-FR-1 to 3 and PT-NFR-1 to 3. Rule ids cross-checked: every referenced id is defined. Nothing was built, pulled or run; the live stack was not touched."
+**Context**: Construction, U1 Harness core, Functional Design complete, at the approval gate. Approval prompt (logged before asking): "Functional Design Complete - U1 Harness core. Please examine the functional design artifacts at aidlc-docs/construction/pentest/u1-harness-core/functional-design/. Options: Request Changes; Continue to Next Stage (Infrastructure Design for U1)."
+
+---
+
+## U1 Functional Design Approved; Infrastructure Design Begins
+**Timestamp**: 2026-12-05T07:38:21Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of the U1 Functional Design (domain-entities.md, business-rules.md with 98 rules, business-logic-model.md, the component-method refinements); no changes requested. Marked Functional Design (U1) complete. Proceeding to Infrastructure Design for U1: load infrastructure-design.md, read the live vector-database image digest once with docker inspect (VD-1, metadata only, as answered Q2 = A), look up the exact references, digests and sizes of the other images from the registries' metadata (no image is pulled), write the plan and stop for the owner."
+**Context**: Construction, U1 Harness core, Functional Design approved; Infrastructure Design starting.
+
+---
+
+## U1 Infrastructure Design Plan Written; Questions Asked
+**Timestamp**: 2026-12-05T07:39:57Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Loaded infrastructure-design.md. Read, all read-only: the Docker context (OrbStack, local) and Docker's memory and CPU totals; the live vector-database container's image digest, once, with docker inspect (VD-1, metadata only, as answered Q2 = A; not to be repeated); which base images are already in the local image store (postgres:16-alpine, python:3.12-slim and node:20-alpine are; nginx:1.27-alpine is not); and registry metadata (no layers downloaded) for nginx:1.27-alpine (21.8 MB compressed) and the latest Playwright Python image v1.65.3-noble (1031.5 MB compressed). Wrote aidlc-docs/construction/plans/pentest-u1-harness-core-infrastructure-design-plan.md: the facts with exact index digests, 11 decisions (local OrbStack runs only; layout under pentest/stack/; images pinned or built from the checkout under run-prefixed tags; per-service limits adding up to exactly 6 GB and 4 CPUs; two internal networks; no messaging; start order with the marker before the API; the certificate-authority volume; secrets through the process environment; phase logging; shared engine but no shared resource), a download statement (the runner image and nginx, plus Python packages to be listed exactly in the Code Generation plan), and two questions: where the throwaway databases keep their data (tmpfs or named volumes) and what is kept after a run (the last 3 runs' record and logs, the record only, or nothing). Nothing was built, pulled or started."
+**Context**: Construction, U1 Harness core, Infrastructure Design plan, waiting for answers.
+
+---
+
+## U1 Infrastructure Design Questions Answered
+**Timestamp**: 2026-12-05T07:58:09Z
+**User Input**: "done"
+**AI Response**: "Read the answers in the plan: Question 1 = A (the throwaway database and vector database keep their data in memory, tmpfs, inside their memory limits) and Question 2 = A (keep the run record and the containers' logs of the last 3 runs in git-ignored pentest/.runs/, oldest deleted automatically). No ambiguity. One consequence to carry into Code Generation: pentest/.runs/ joins .gitignore and the leak check's skipped folders, since its logs hold seeded synthetic values that are never committed. Generating infrastructure-design.md and deployment-architecture.md."
+**Context**: Construction, U1 Harness core, Infrastructure Design, answers received; artifacts starting.
+
+---
+
+## U1 Infrastructure Design Artifacts Generated; Approval Requested
+**Timestamp**: 2026-12-05T07:59:03Z
+**User Input**: (none new; continuation after "done", logged above)
+**AI Response**: "Generated aidlc-docs/construction/pentest/u1-harness-core/infrastructure-design/infrastructure-design.md (deployment environment; services with exact image digests and whether each is pulled; per-service limits totalling exactly 6 GB and 4 CPUs; storage with tmpfs data for the database and vector database per Q1 A; the two internal networks; start order with the marker before the API; secrets and trust settings; the run record and the last 3 runs' container logs kept in git-ignored pentest/.runs/ per Q2 A; shared-infrastructure boundaries; three refinements to carry into Code Generation: tmpfs allowed by L-03, .runs skipped by the leak check and git-ignored, tmpfs on PA-5's allowed list) and deployment-architecture.md (one validated diagram of the throwaway stack beside the live one with a text alternative, a what-touches-what table, and the lifecycle of one run). Nothing was built, pulled or started."
+**Context**: Construction, U1 Harness core, Infrastructure Design complete, at the approval gate. Approval prompt (logged before asking): "Infrastructure Design Complete - U1 Harness core. Please examine the infrastructure design at aidlc-docs/construction/pentest/u1-harness-core/infrastructure-design/. Options: Request Changes; Continue to Next Stage (Code Generation)."
+
+---
+
+## Leak-Check Gate Slip Corrected (U1 Infrastructure Design commit 4154248)
+**Timestamp**: 2026-12-05T07:59:51Z
+**User Input**: (none new)
+**AI Response**: "The pre-commit and pre-push leak checks for commit 4154248 reported one hit, but the command chain piped the tool's output through tail, which hid its exit status, so the commit and push went ahead. The hit was shape detector S-02 (grouped digits) on a diagram label in deployment-architecture.md listing the live stack's three published port numbers separated by spaces. Those numbers are already public in the repository's docker-compose.yml; no bank data, name or credential was involved. Fixed: the label now separates the numbers with commas (diagram re-validated), and every leak-check gate from now on tests the tool's own exit status (no pipe) and scans the commits about to be pushed. The old line stays in the branch history as one reviewed false positive; history was not rewritten (that would need the owner's agreement to force-push)."
+**Context**: Construction, U1 Harness core, Infrastructure Design; process correction.
+
+---
+
+## U1 Infrastructure Design Approved; Code Generation Planning Begins
+**Timestamp**: 2026-12-05T08:10:45Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of the U1 Infrastructure Design (infrastructure-design.md, deployment-architecture.md, the download statement for the runner image and nginx, the three refinements), and of leaving the one reviewed false positive in the branch history unrewritten; no changes requested. Marked Infrastructure Design (U1) complete. Proceeding to Code Generation Part 1 (planning) for U1: list the exact Python packages the new code and images need from PyPI metadata (nothing downloaded), write the plan with numbered steps and owner stops, and stop for approval."
+**Context**: Construction, U1 Harness core, Infrastructure Design approved; Code Generation Part 1 starting.
+
+---
+
+## U1 Code Generation Plan Written; Approval Requested
+**Timestamp**: 2026-12-05T08:11:56Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Identified the outbound client libraries the API and worker import (google-auth over requests, the Google API client over httplib2, google-genai over httpx, the OpenAI client and httpx over plain-HTTP base URLs). Read PyPI metadata (nothing downloaded) for the new packages. Wrote aidlc-docs/construction/plans/pentest-u1-harness-core-code-generation-plan.md: 11 decisions (standard-library guard core with an httpx wrapper; live identity parsed from the compose file with a YAML parser so the live .env is never read; the throwaway configuration rendered as JSON and held in memory; Docker reached through one module with destructive commands scoped to the run's project or label; a standard-library stub with cryptography for the certificate authority and the control interface bound to its control-network address; a pure seed plan tested on the host and an applier run in an image built from the run's API image; a standard-library isolation probe; run and cleanup commands with the run record kept for 3 runs; unit tests with fakes and no containers; the meta-test extended to U1's rules; the Infrastructure Design refinements); a download statement (uv 0.13.9 again 14.66 MB; about 5.0 MB of packages locally; about 5.2 MB in the stub image and about 6 MB in the runner image; the two approved base images in Part B); 14 steps in two parts with owner stops: Part A code and unit tests with no containers (Stop 1), Part B the certificate spike (Stop 2, ask first) and the first full local run (Stop 3, ask first with the quiet confirmation), then the pull request and completion. Nothing was built, downloaded or run."
+**Context**: Construction, U1 Harness core, Code Generation Part 1 (planning), at the plan-approval gate. Approval prompt (logged before asking): "Code generation plan complete. Review the plan in aidlc-docs/construction/plans/pentest-u1-harness-core-code-generation-plan.md. Ready to proceed to generation?"
+
+---
+
+## U1 Code Generation Plan Approved; Part A Begins
+**Timestamp**: 2026-12-05T08:16:58Z
+**User Input**: "continue"
+**AI Response**: "Read as approval of the U1 Code Generation plan (14 steps, two parts, owner stops before the certificate spike and before every full local run) and as the yes to the downloads in its section 3 (uv 0.13.9 again, about 5 MB of packages locally, the stub and runner image packages in Part B). Starting Part A, Step 1."
+**Context**: Construction, U1 Harness core, Code Generation Part 2, Part A starting.
+
+---
+
+## U1 Code Generation Part A Complete; Owner Stop 1 Requested
+**Timestamp**: 2026-12-05T08:42:24Z
+**User Input**: (none new; continuation after "continue", logged above)
+**AI Response**: "Executed Steps 1 to 11 of the U1 Code Generation plan: packages (exactly the stated list: httpx and its dependencies, pyyaml, cryptography for tests; uv 0.13.9 again), the Docker access module (compose scoped to pentest-YYYYMMDD-xxxxxx projects, removal only by the pentest.run label, a minimal inherited environment), the live-identity reader (YAML parse only, never compose, never .env), the linter and parity check, the request guard with the guarded httpx client and its self-test, the deterministic seed plan and the applier, the stub with its throwaway certificate authority, the isolation probe, the certificate-spike script, the stack manager, preflight, orchestrator, the run and cleanup commands, the generated compose file, the three Dockerfiles, the runner's pinned requirements, a .dockerignore keeping the literals file out of builds, and the rule-coverage meta-test extended to U1's 98 rules (every one named by a test). 1,026 tests pass (175 new); ruff clean over src, tests and stack; schema in step; the leak check clean. The real compose file was rendered with docker compose config (starts nothing) and passes the linter and the parity check, after one refinement found that way: L-12 now allows only the guard's own denylist variables to name the live stack. Other refinements are in aidlc-docs/construction/pentest/u1-harness-core/code/code-summary.md. No container has run and no image has been pulled."
+**Context**: Construction, U1 Harness core, Code Generation Part 2, Part A complete. Approval prompt (logged before asking): "Owner Stop 1. Review Part A (code and unit tests, no containers): aidlc-docs/construction/pentest/u1-harness-core/code/code-summary.md and pentest/. Options: Request Changes; Continue to Part B, Step 12 (the certificate spike, which builds the stub, API and worker images and runs on an internal network; your yes to this reply covers that one spike run only)."
+
+---
+
+## U1 Owner Stop 1 Approved; Certificate Spike Authorised
+**Timestamp**: 2026-12-05T09:28:37Z
+**User Input**: "Approve"
+**AI Response**: "Read as approval of Part A (code and unit tests) and as the yes to one certificate-spike run (Step 12) only: build the stub, API and worker images, start only the stub on an internal network, run stack/spike.py inside throwaway API and worker containers, record which client libraries trust the throwaway authority, tear down and check for leftovers. No database, no runner image pull, no full run; the first full run needs its own yes and the owner's quiet confirmation."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 12 starting.
+
+---
+
+## U1 Certificate Spike Run (Step 12)
+**Timestamp**: 2026-12-05T09:30:29Z
+**User Input**: (none new; the run was authorised by "Approve", logged above)
+**AI Response**: "Ran python -m pentest spike (run id 20261205-5c27c3, 09:29:30 UTC, about 25 seconds). Preflight passed (orbstack context, no leftovers, the real compose file through the linter and the parity check, live containers healthy or not running). Built the stub, API and worker images, started only the stub on the internal network, ran stack/spike.py inside throwaway API and worker containers. Results: requests trusted in both; httplib2 and httpx not installed in the API image and trusted in the worker image; urllib trusted in both. No limitation to record; no product change. Teardown removed the run's resources; an independent read-only listing found nothing labelled pentest.run. Observed: the live worker container was not running; its metadata shows it stopped at 08:16:25 UTC (exit 137, not out of memory, no restart), 73 minutes before the spike, so not caused by it; the harness never touches live containers and did not restart it."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 12 complete; Step 13 (first full local run) needs the owner's yes and quiet confirmation.
+
+---
+
+## U1 Owner Stop 3 Requested (Step 13, first full local run)
+**Timestamp**: 2026-12-05T09:32:00Z
+**User Input**: (none new)
+**AI Response**: "Reported the spike results (every library present trusts the throwaway authority; no limitation; teardown clean) and the stopped live worker (stopped 08:16:25 UTC, exit 137, not out of memory, not restarted, not caused by the spike). Approval prompt: Owner Stop 3. Reply with a yes that also confirms the live stack is quiet before the first full local run (Step 13): first-time pulls of the runner base (about 1 GB) and nginx (21.8 MB); preflight, build, database alone with the pentest-synthetic marker before the API migrates, the rest of the stack, the synthetic seed (about 2,000 transactions across every table family), the no-route-out probes from the runner, API and worker, teardown and the leftover check; at most 6 GB and 4 CPUs; each later run needs its own yes."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Owner Stop 3 (logged after the fact: the prompt was given at the end of the previous session turn).
+
+---
+
+## U1 Owner Stop 3 Approved; First Full Local Run Authorised
+**Timestamp**: 2026-12-06T02:01:29Z
+**User Input**: "run it, its quiet"
+**AI Response**: "Read as the yes to one full local run (Step 13) and the owner's confirmation that the live stack is quiet, which is what --live-quiet-confirmed records. Starting python -m pentest run --live-quiet-confirmed in the background. If it fails, teardown still runs; the cause gets fixed and the owner is asked again before any new run."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 starting.
+
+---
+
+## U1 First Full Local Run, Attempt 1 (Step 13): Refused at Build
+**Timestamp**: 2026-12-06T02:05:24Z
+**User Input**: (none new; the run was authorised by "run it, its quiet", logged above)
+**AI Response**: "Ran python -m pentest run --live-quiet-confirmed (run id 20261206-4e0605, 02:01:45 UTC). All nine preflight checks passed. The build failed after 35 seconds and the run refused with exit 2; teardown removed the five images built and left nothing. The harness kept no build output, so the cause was read from Docker's local build history (read-only): the runner base image's Python has no ensurepip, so python3 -m venv failed. Fixed stack/runner/Dockerfile (venv --without-pip, the image's pip installs into it) and verified it with a cache-only build of the runner image alone (no container, no tagged image, no new pull; exactly the locked package versions). Also: a failed docker command's error output is now kept, masked and cut to its last 400 lines, in the run's logs/failed-command.log, never in the message or run.json. 1,031 tests pass, ruff clean. Earlier the same minute, a docker ps listing of container names and status (the same facts preflight reads) showed the live stack up and healthy, the worker running again. Attempt 2 needs the owner's yes and quiet confirmation."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 1 refused; fix made; Owner Stop 3 again (approval prompt: "Reply with a yes that also confirms the live stack is quiet before attempt 2 of the first full local run; no new download except the nginx base, 21.8 MB, if the frontend build needs it, and the packages already stated").
+
+---
+
+## U1 Owner Stop 3 (Attempt 2) Approved; Second Full Local Run Authorised
+**Timestamp**: 2026-12-06T07:39:28Z
+**User Input**: "Run it, quiet now"
+**AI Response**: "Read as the yes to one full local run (Step 13, attempt 2) and the owner's confirmation that the live stack is quiet, which is what --live-quiet-confirmed records. Starting python -m pentest run --live-quiet-confirmed in the background. If it fails, teardown still runs; the cause gets fixed and the owner is asked again before any new run."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 2 starting.
+
+---
+
+## U1 First Full Local Run, Attempt 2 (Step 13): Refused at Seed
+**Timestamp**: 2026-12-06T07:55:00Z
+**User Input**: (none new; the run was authorised by "Run it, quiet now", logged above)
+**AI Response**: "Ran python -m pentest run --live-quiet-confirmed (run id 20261206-1ed4c3). Preflight, build (16 s) and up (14 s) passed: images built, database alone, marker set, the rest of the stack healthy. The seed failed after 3.7 s on the database's check constraint ck_recurring_payments_due_month_matches_frequency (an annual payment without a due month); the run refused with exit 2, and teardown removed six images and left nothing. The new failed-command.log gave the cause immediately. Reading the models and migrations for every table the seed writes found three more defects the database would have rejected: a duplicate-comparison row with no flow (BR-42), a duplicate pair whose hashes were not in sorted order (BR-43), and three ingestion runs all queued against the one-active-run unique index (BR-10). All four are seed defects, none in the product. Fixed in seedplan.py and stack/seed/apply.py and pinned by six new tests over seven seeds; 1,037 tests pass, ruff clean. Attempt 3 needs the owner's yes and quiet confirmation."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 2 refused; seed fixed; Owner Stop 3 again (approval prompt: "Reply with a yes that also confirms the live stack is quiet before attempt 3 of the first full local run; no new download expected").
+
+---
+
+## U1 Owner Stop 3 (Attempt 3) Approved; Third Full Local Run Authorised
+**Timestamp**: 2026-12-06T08:10:00Z
+**User Input**: "run it, its quiet"
+**AI Response**: "Read as the yes to one full local run (Step 13, attempt 3) and the owner's confirmation that the live stack is quiet, which is what --live-quiet-confirmed records. Starting python -m pentest run --live-quiet-confirmed in the background. If it fails, teardown still runs; the cause gets fixed and the owner is asked again before any new run."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 3 starting.
+
+---
+
+## U1 First Full Local Run, Attempt 3 (Step 13): Passed End to End
+**Timestamp**: 2026-12-06T08:30:00Z
+**User Input**: (none new; the run was authorised by "run it, its quiet", logged above)
+**AI Response**: "Ran python -m pentest run --live-quiet-confirmed (run id 20261206-40d2d7, commit 4efe3cf, clean source). Every phase passed and the run exited 0: preflight 2.7 s (eight checks), build 15.4 s, up 13.9 s (database alone, marker, the rest healthy), seed 3.7 s (25 tables, none refused: the four seed fixes held), isolation 0.3 s (45 probes from the runner, the API and the worker: public names do not resolve, public IPv4 and IPv6 unreachable, the host gateway names unreachable on the live published ports, the Google and Gemini hostnames resolve to the stub with a validating certificate), teardown 11.6 s (six images removed). A separate read-only listing afterwards found no container, volume, network or image carrying a pentest.run label. The five live application containers were up and healthy with uptimes longer than the run. Step 13 is done. Step 14: README section for the stack, code summary, plan and state updated; checks, push and the pull request follow."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 complete; Step 14 in progress.
+
+---
+
+## U1 Code Generation Complete: Pull Request Opened, Completion Message Presented
+**Timestamp**: 2026-12-06T08:50:00Z
+**User Input**: (none new)
+**AI Response**: "Committed e1bd9dd and pushed (leak check clean on the staged change and on the push range; identity jax79sg-agent). Opened pull request #85 against security/pentest-u0-evidence-core, bound to this session; the first check read showed none reported yet. Auto-fix cannot be switched on by the agent for its own pull request, so the owner can switch it on in the PR panel. Presented the standard 2-option completion message for U1 Code Generation: Request Changes or Continue to Next Stage (U2 Baseline suite)."
+**Context**: Construction, U1 Harness core, Code Generation complete; awaiting the owner's approval (approval prompt: "Request Changes / Continue to Next Stage").
+
+---

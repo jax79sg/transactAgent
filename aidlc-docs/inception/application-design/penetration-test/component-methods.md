@@ -158,3 +158,13 @@ validator taking patterns, today's date and optional run results, new mutators (
 `mark_fixed`, `reopen_fix`), and the leak check split into `scan_files`, `scan_added_lines` and `scan_text`. No
 component, dependency or unit boundary changed. The full table is in
 `aidlc-docs/construction/pentest/u0-evidence-core/functional-design/business-logic-model.md` section 8.
+
+## Refinements made in Functional Design (U1, 2026-12-05)
+
+Signatures for C1 (Stack Manager), C3 (Request Guard), C4 (Synthetic Seed) and C12 (Run Orchestrator) were refined
+when U1's rules were written: the guard takes a policy of service, port and scheme and exposes `check_target`, a
+`check_database` that reads the marker through a function the caller supplies, and `client()` with the guard in the
+transport in place of a request hook; the self-test also tries each list alone; `up` runs in two stages with
+`mark_synthetic` between; preflight adds the leftover and Docker-context checks; a `cleanup` command removes leftovers;
+the seed adds `content_digest`. No component, dependency or unit boundary changed. The full table is in
+`aidlc-docs/construction/pentest/u1-harness-core/functional-design/business-logic-model.md` section 9.
