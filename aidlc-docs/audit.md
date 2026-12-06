@@ -4510,3 +4510,12 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79 follow-up; explanation only, nothing changed.
 
 ---
+
+## Issue #79: Merge Refused for the Two Same-Name Pockets
+**Timestamp**: 2026-12-06T00:28:56Z
+**User Input**: "I get this error when i merge [pocket name] and [same pocket name, other letter case] pocket accounts. [names redacted: public repo]
+These two accounts are listed together on one statement, so they are different accounts. If they look alike, rename them instead."
+**AI Response**: "Expected refusal (BR-35, merge_appear_together): the two pockets whose names differ only by case are both on the latest statement with different balances, so they are two real pockets (the case issue #79 is about). Checked read-only: nothing was merged; the pair that is one pocket renamed (the older name's last balance carried into the newer name) is still unmerged. Pointed the owner to merging the older-named pocket into the newer one instead, and to Rename if the two same-name pockets are hard to tell apart."
+**Context**: Issue #79 follow-up; explanation only, nothing changed.
+
+---
