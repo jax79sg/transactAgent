@@ -4790,3 +4790,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U2 Baseline suite, Functional Design plan (approval prompt: "Fill in the three [Answer]: tags in the plan and reply done").
 
 ---
+
+## U2 Baseline Suite: Functional Design Questions Answered
+**Timestamp**: 2026-12-06T10:10:00Z
+**User Input**: "done" (the answers in the plan file: Question 1 `[Answer]: A`, Question 2 `[Answer]: A`, Question 3 `[Answer]: A`)
+**AI Response**: "Read the three answers: Q1 A (modest caps: 10 wrong sign-in guesses, a burst of 300 requests, 20 at once, bodies up to 5 MiB, 60 seconds per test, 20 minutes for the suite); Q2 A (ASVS level 1 is the bar for findings; level 2 items are tested too but a miss is a hardening note unless an attacker can use it for something concrete); Q3 A (crafted PDFs are tested end to end: the stub is extended to list and serve a small fixed set of crafted files, the suite starts an ingestion run and watches the worker). Three single-letter answers, no conflict and no vague wording, so no follow-up questions. Generating the three Functional Design artifacts."
+**Context**: Construction, U2 Baseline suite, Functional Design, answers analysed; artifact generation starting.
+
+---
+
+## U2 Baseline Suite: Functional Design Artifacts Generated; Completion Message Presented
+**Timestamp**: 2026-12-06T11:30:00Z
+**User Input**: (none new)
+**AI Response**: "Generated the three Functional Design artifacts in aidlc-docs/construction/pentest/u2-baseline-suite/functional-design/: domain-entities.md (catalogue, caps, suite context, fixtures, state snapshot, the stub's five crafted files, results), business-rules.md (148 rules in 18 groups: test conduct TC, catalogue CT, fixtures TF, caps CP, state and determinism TS, one group per area AU AZ IH CO LE DR SX WA CN MF EX EG, and the suite phase SP; plus eight points for the owner's review R1 to R8) and business-logic-model.md (the suite phase, the life of one test, the life of a failing test, a crafted file through ingestion, a sweep, the module order, a worked example; all four diagrams validated). Applied the owner's answers: Q1 A caps (10 guesses, 300 burst, 20 at once, 5 MiB, 60 s per test, 20 minutes), Q2 A (level 1 bar, level 2 and 3 as hardening notes by default), Q3 A (crafted files CF-1 to CF-5 through ingestion with an extended stub). Kept suspected weaknesses out of the public documents: every area rule states the secure expectation only. Presented the standard completion message."
+**Context**: Construction, U2 Baseline suite, Functional Design complete, awaiting approval (approval prompt: "Request Changes / Continue to Next Stage (U2 Code Generation, Part 1: plan)").
+
+---
