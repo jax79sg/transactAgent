@@ -4494,3 +4494,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79 complete on the live data, pending the owner's decision to close the issue.
 
 ---
+
+## Issue #79: How to Merge Renamed Pockets
+**Timestamp**: 2026-12-06T00:18:09Z
+**User Input**: "How do i merge it?"
+**AI Response**: "Read as the renamed pockets from the closing message ('Merge them in the Accounts list'). Found the existing Epic 13 merge: Dashboard > Balances tab > Accounts > 'Merge into...' on the account that should disappear (MergeDialog; refused when the two accounts appear on one statement, BR-35; cannot be undone). Checked the live GXS accounts read-only (no data changed): one of the two pairs I had called renames is continuous (the old name's last closing balance is exactly the new name's opening balance the next month), so it is one pocket renamed; the other is not (the old pocket was emptied over a year earlier and the new one started at zero), so I corrected my earlier statement that both were renames and left that merge to the owner. Also noted that one renamed pocket's new name differs from another pocket's only by case, so the owner should pick by statement count in the merge list (a wrong pick is refused because those two appear together) and may want to rename the survivor."
+**Context**: Issue #79 follow-up; explanation only, nothing changed.
+
+---
