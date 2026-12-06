@@ -4478,3 +4478,52 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Issue #79, Part 3 (construction, inside the Ingestion Worker's Statement Extraction component).
 
 ---
+
+## Release 1.4.2 Completed: PR #83 Merged, v1.4.2 Tagged, Live Stack Redeployed
+**Timestamp**: 2026-12-05T14:46:44Z
+**User Input**: "Yes, merge & deploy"
+**AI Response**: "CI on #83 was green (16 of 16) and its head was the tested commit a5a8331. Built the three images from a clean detached checkout of that commit (worktree release-1.4.2; the main checkout is on another session's pen-test branch) and checked them: worker and API report 1.4.2 and the worker image holds WR-72; the frontend bundle carries 1.4.2. Full database dump first, in the git-ignored data/backups (pre-release-1.4.2-20261205T144829Z.dump). Merged #83 pinned to a5a8331 (merge commit 07ad38c, tree identical to the built commit); #82, whose two record commits #83 carried, is now shown as merged too. Tagged v1.4.2 (annotated, pushed). Nothing in flight (no ingestion run, recategorization job, statement removal, backup or pending embedding); the 1.4.1 images kept under their tag for rollback; recreated only the API, worker and frontend (database and vector database untouched; no migration, head 0023). Verified: /version 1.4.2, /health 200, /accounts without a token 401, all five containers healthy, the worker logged 'Ingestion worker 1.4.2 started', the live bundle carries 1.4.2, no errors in the logs (only the usual pydantic warning). The live compose file (main checkout, another session's branch) lacks only the new GEMINI_ESCALATION_MODEL line; the worker's default is the same model, so behaviour is identical; an override in .env would take effect once that checkout has main's compose file."
+**Context**: Release 1.4.2 (fix: issue #79 Part 3, WR-72).
+
+---
+
+## Issue #79: Affected Statement Re-read with 1.4.2
+**Timestamp**: 2026-12-05T14:55:19Z
+**User Input**: "Typed it"
+**AI Response**: "With the worker stopped (nothing in flight), started `backfill reread --bank \"GXS Bank\" --statement <id>` for the one statement whose two pockets had been merged. Its sample read now printed every pocket's name in full and kept the two apart (WR-72 fired: the configured model's read clashed and the escalation model needed its second read). Backup pre-reread-20261205T145254Z verified; the owner typed the confirmation. In the real read WR-72 fired again (first read clashed; the escalation model's second read was clean), and every section linked to its own account, with no merge warning in the run (run 5226f1b5, nothing failed). Checked: that statement now has one account per pocket, each with its own rows and closing balance, matching the correct read; `finish` run (no corrections to restore); worker restarted (1.4.2, healthy) and embedding the re-read rows; every GXS manual correction in place and no GXS row without an account. Observation: the escalation model also gets the case wrong sometimes (it needed its second read both times today), which WR-72 already handles by failing the file rather than merging."
+**Context**: Issue #79 complete on the live data, pending the owner's decision to close the issue.
+
+---
+
+## Issue #79: How to Merge Renamed Pockets
+**Timestamp**: 2026-12-06T00:18:09Z
+**User Input**: "How do i merge it?"
+**AI Response**: "Read as the renamed pockets from the closing message ('Merge them in the Accounts list'). Found the existing Epic 13 merge: Dashboard > Balances tab > Accounts > 'Merge into...' on the account that should disappear (MergeDialog; refused when the two accounts appear on one statement, BR-35; cannot be undone). Checked the live GXS accounts read-only (no data changed): one of the two pairs I had called renames is continuous (the old name's last closing balance is exactly the new name's opening balance the next month), so it is one pocket renamed; the other is not (the old pocket was emptied over a year earlier and the new one started at zero), so I corrected my earlier statement that both were renames and left that merge to the owner. Also noted that one renamed pocket's new name differs from another pocket's only by case, so the owner should pick by statement count in the merge list (a wrong pick is refused because those two appear together) and may want to rename the survivor."
+**Context**: Issue #79 follow-up; explanation only, nothing changed.
+
+---
+
+## Issue #79: Which App Does the Merge
+**Timestamp**: 2026-12-06T00:22:13Z
+**User Input**: "did you mean the GXS app or this transact app?"
+**AI Response**: "This app (transactAgent), not the GXS banking app: its own web page (frontend on port 8787) > Dashboard > Balances tab > Accounts > 'Merge into...'. The merge only joins the two account records inside transactAgent; nothing at GXS changes."
+**Context**: Issue #79 follow-up; explanation only, nothing changed.
+
+---
+
+## Issue #79: Merge Refused for the Two Same-Name Pockets
+**Timestamp**: 2026-12-06T00:28:56Z
+**User Input**: "I get this error when i merge [pocket name] and [same pocket name, other letter case] pocket accounts. [names redacted: public repo]
+These two accounts are listed together on one statement, so they are different accounts. If they look alike, rename them instead."
+**AI Response**: "Expected refusal (BR-35, merge_appear_together): the two pockets whose names differ only by case are both on the latest statement with different balances, so they are two real pockets (the case issue #79 is about). Checked read-only: nothing was merged; the pair that is one pocket renamed (the older name's last balance carried into the newer name) is still unmerged. Pointed the owner to merging the older-named pocket into the newer one instead, and to Rename if the two same-name pockets are hard to tell apart."
+**Context**: Issue #79 follow-up; explanation only, nothing changed.
+
+---
+
+## Issue #79: Closed
+**Timestamp**: 2026-12-06T02:02:46Z
+**User Input**: "close the issue."
+**AI Response**: "Found #79 already closed (state reason: completed) since 2026-12-05T08:09:44Z, two seconds after PR #81 merged: PR #81's description said 'It does not close #79', and GitHub read 'close #79' as a closing keyword (closingIssuesReferences lists #79). My two later issue updates and my messages here said it stayed open; that was wrong. As jax79sg-agent, posted the closing comment (scanned: no names, balances, counts or numbers): what 1.4.1 and 1.4.2 fixed, the re-read of the stored statements, how to merge a renamed pocket (Merge into...; two pockets on one statement can't be merged), the records PR, and the status correction. Saved the lesson: when a PR must not close an issue, write only 'Refs #N' and check closingIssuesReferences before merging."
+**Context**: Issue #79 closed; nothing in the app or data changed.
+
+---
