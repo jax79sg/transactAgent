@@ -4519,3 +4519,11 @@ These two accounts are listed together on one statement, so they are different a
 **Context**: Issue #79 follow-up; explanation only, nothing changed.
 
 ---
+
+## Issue #79: Closed
+**Timestamp**: 2026-12-06T02:02:46Z
+**User Input**: "close the issue."
+**AI Response**: "Found #79 already closed (state reason: completed) since 2026-12-05T08:09:44Z, two seconds after PR #81 merged: PR #81's description said 'It does not close #79', and GitHub read 'close #79' as a closing keyword (closingIssuesReferences lists #79). My two later issue updates and my messages here said it stayed open; that was wrong. As jax79sg-agent, posted the closing comment (scanned: no names, balances, counts or numbers): what 1.4.1 and 1.4.2 fixed, the re-read of the stored statements, how to merge a renamed pocket (Merge into...; two pockets on one statement can't be merged), the records PR, and the status correction. Saved the lesson: when a PR must not close an issue, write only 'Refs #N' and check closingIssuesReferences before merging."
+**Context**: Issue #79 closed; nothing in the app or data changed.
+
+---
