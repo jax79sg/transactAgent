@@ -4734,3 +4734,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 1 refused; fix made; Owner Stop 3 again (approval prompt: "Reply with a yes that also confirms the live stack is quiet before attempt 2 of the first full local run; no new download except the nginx base, 21.8 MB, if the frontend build needs it, and the packages already stated").
 
 ---
+
+## U1 Owner Stop 3 (Attempt 2) Approved; Second Full Local Run Authorised
+**Timestamp**: 2026-12-06T07:39:28Z
+**User Input**: "Run it, quiet now"
+**AI Response**: "Read as the yes to one full local run (Step 13, attempt 2) and the owner's confirmation that the live stack is quiet, which is what --live-quiet-confirmed records. Starting python -m pentest run --live-quiet-confirmed in the background. If it fails, teardown still runs; the cause gets fixed and the owner is asked again before any new run."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 2 starting.
+
+---
+
+## U1 First Full Local Run, Attempt 2 (Step 13): Refused at Seed
+**Timestamp**: 2026-12-06T07:55:00Z
+**User Input**: (none new; the run was authorised by "Run it, quiet now", logged above)
+**AI Response**: "Ran python -m pentest run --live-quiet-confirmed (run id 20261206-1ed4c3). Preflight, build (16 s) and up (14 s) passed: images built, database alone, marker set, the rest of the stack healthy. The seed failed after 3.7 s on the database's check constraint ck_recurring_payments_due_month_matches_frequency (an annual payment without a due month); the run refused with exit 2, and teardown removed six images and left nothing. The new failed-command.log gave the cause immediately. Reading the models and migrations for every table the seed writes found three more defects the database would have rejected: a duplicate-comparison row with no flow (BR-42), a duplicate pair whose hashes were not in sorted order (BR-43), and three ingestion runs all queued against the one-active-run unique index (BR-10). All four are seed defects, none in the product. Fixed in seedplan.py and stack/seed/apply.py and pinned by six new tests over seven seeds; 1,037 tests pass, ruff clean. Attempt 3 needs the owner's yes and quiet confirmation."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 2 refused; seed fixed; Owner Stop 3 again (approval prompt: "Reply with a yes that also confirms the live stack is quiet before attempt 3 of the first full local run; no new download expected").
+
+---
