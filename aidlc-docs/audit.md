@@ -4750,3 +4750,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 2 refused; seed fixed; Owner Stop 3 again (approval prompt: "Reply with a yes that also confirms the live stack is quiet before attempt 3 of the first full local run; no new download expected").
 
 ---
+
+## U1 Owner Stop 3 (Attempt 3) Approved; Third Full Local Run Authorised
+**Timestamp**: 2026-12-06T08:10:00Z
+**User Input**: "run it, its quiet"
+**AI Response**: "Read as the yes to one full local run (Step 13, attempt 3) and the owner's confirmation that the live stack is quiet, which is what --live-quiet-confirmed records. Starting python -m pentest run --live-quiet-confirmed in the background. If it fails, teardown still runs; the cause gets fixed and the owner is asked again before any new run."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 attempt 3 starting.
+
+---
+
+## U1 First Full Local Run, Attempt 3 (Step 13): Passed End to End
+**Timestamp**: 2026-12-06T08:30:00Z
+**User Input**: (none new; the run was authorised by "run it, its quiet", logged above)
+**AI Response**: "Ran python -m pentest run --live-quiet-confirmed (run id 20261206-40d2d7, commit 4efe3cf, clean source). Every phase passed and the run exited 0: preflight 2.7 s (eight checks), build 15.4 s, up 13.9 s (database alone, marker, the rest healthy), seed 3.7 s (25 tables, none refused: the four seed fixes held), isolation 0.3 s (45 probes from the runner, the API and the worker: public names do not resolve, public IPv4 and IPv6 unreachable, the host gateway names unreachable on the live published ports, the Google and Gemini hostnames resolve to the stub with a validating certificate), teardown 11.6 s (six images removed). A separate read-only listing afterwards found no container, volume, network or image carrying a pentest.run label. The five live application containers were up and healthy with uptimes longer than the run. Step 13 is done. Step 14: README section for the stack, code summary, plan and state updated; checks, push and the pull request follow."
+**Context**: Construction, U1 Harness core, Code Generation Part B, Step 13 complete; Step 14 in progress.
+
+---
