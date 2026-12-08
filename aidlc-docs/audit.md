@@ -4806,3 +4806,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U2 Baseline suite, Functional Design complete, awaiting approval (approval prompt: "Request Changes / Continue to Next Stage (U2 Code Generation, Part 1: plan)").
 
 ---
+
+## U2 Baseline Suite: Functional Design Approved
+**Timestamp**: 2026-12-08T05:12:08Z
+**User Input**: "Approve"
+**AI Response**: "Read as approval of U2 Functional Design (the choice 'Continue to Next Stage'), including the eight points for review R1 to R8 as written (business-rules.md section 20) and the changes to the approved design (business-logic-model.md section 9). U2 Functional Design is complete. Moving to U2 Code Generation, Part 1 (the plan): loading construction/code-generation.md and the U1 code the suite builds on."
+**Context**: Construction, U2 Baseline suite, Functional Design complete (2026-12-08); Code Generation Part 1 starting.
+
+---
+
+## U2 Baseline Suite: Code Generation Part 1 (Plan) Written; Approval Prompt
+**Timestamp**: 2026-12-08T05:17:18Z
+**User Input**: (none new)
+**AI Response**: "Loaded construction/code-generation.md and read the code U2 builds on (orchestrator, stack manager, stub, seed applier, runner image, compose file, guard and guarded client, the rule-coverage meta-test, the CI workflow, the Helm chart folder and the application's token library). Checked two facts the plan states: the scratchpad still holds uv 0.13.9, and the OWASP ASVS 5.0.0 release (2025-05-30) has chapter files of about 0.2 MB in total; PyPI metadata gave psycopg 3.3.9 (0.22 MB) and psycopg-binary 3.3.9 (4.11 MB for macOS arm64, 4.13 MB for Linux aarch64, 3.91 MB for Linux x86_64). Wrote the Code Generation plan: aidlc-docs/construction/plans/pentest-u2-baseline-suite-code-generation-plan.md. It has 16 decisions (CG-1 to CG-16), a download statement (psycopg and psycopg-binary only, plus a 0.2 MB read of the ASVS chapters), 25 steps in three parts (Part A the kit and the orchestrator's suite phase, Steps 1 to 10; Part B the twelve area modules, a polarity check against a secure and a weak fake application, coverage and Owner Stop 1, Steps 11 to 21; Part C two full local runs each after the owner's yes and quiet confirmation, triage with a stop before findings are committed, documents and pull request, Steps 22 to 25), a traceability table, seven points for review (P1 to P7) and risks. No questions. Presented the plan summary and the approval prompt: Request Changes / Approve the plan (and the downloads in section 3) and start Step 1."
+**Context**: Construction, U2 Baseline suite, Code Generation Part 1 (planning) complete, awaiting approval of the plan (approval prompt: "Request Changes / Approve the plan and start Part A").
+
+---
