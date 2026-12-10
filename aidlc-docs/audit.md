@@ -4822,3 +4822,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U2 Baseline suite, Code Generation Part 1 (planning) complete, awaiting approval of the plan (approval prompt: "Request Changes / Approve the plan and start Part A").
 
 ---
+
+## U2 Baseline Suite: Code Generation Plan Approved
+**Timestamp**: 2026-12-10T00:42:10Z
+**User Input**: "Approve"
+**AI Response**: "Read as approval of the U2 Code Generation plan, including the downloads in its section 3 and the seven points for review P1 to P7 as written. Starting Part 2 at Step 1 (environment). One change from the plan's download statement: the earlier scratchpad was cleared, so the uv 0.13.9 it named is gone; instead of downloading uv again, I use the uv 0.13.0 already installed in another project folder on this Mac, and check that the lock file gains only what section 3 names."
+**Context**: Construction, U2 Baseline suite, Code Generation Part 1 approved; Part 2 starting. No Docker use and no full run is covered by this approval.
+
+---
