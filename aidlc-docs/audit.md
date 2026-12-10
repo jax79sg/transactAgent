@@ -4838,3 +4838,19 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U2 Baseline suite, Code Generation Part 2, Owner Stop 1 (approval prompt: "Run it? Please confirm the live stack is quiet.").
 
 ---
+
+## U2 Baseline Suite: First Full Local Run Approved
+**Timestamp**: 2026-12-10T02:16:37Z
+**User Input**: "Run it, stack quiet."
+**AI Response**: "Read as the owner's yes to the first full local run (Step 22) with the live-stack-quiet confirmation. It covers this one run. Starting: python -m pentest run --live-quiet-confirmed."
+**Context**: Construction, U2 Baseline suite, Code Generation Part 2, Step 22 (attempt 1).
+
+---
+
+## U2 Baseline Suite: First Full Local Run, Attempt 1 Refused at Build
+**Timestamp**: 2026-12-10T02:18:05Z
+**User Input**: (none new)
+**AI Response**: "Run 20261210-2edc37 (commit 1c26d23): preflight passed; the build was refused by the Playwright import check (CG-10); exit 2; teardown clean; no test ran. Inspected the cached runner base with a cache-only build with networking off: it holds the browsers for Playwright 1.65.3 but no Python playwright package. Read PyPI metadata: playwright 1.65.3 (53.6 MB, Linux aarch64) requires only greenlet (3.5.6, 0.6 MB). Asked the owner to approve that download (runner image only) and the next full run with the quiet confirmation."
+**Context**: Construction, U2 Baseline suite, Step 22 (approval prompt: "OK to download playwright 1.65.3 and greenlet (about 54 MB) into the runner image, and to run again? Please confirm the live stack is still quiet.").
+
+---
