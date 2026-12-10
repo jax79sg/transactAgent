@@ -287,3 +287,6 @@ Nothing balance-related is stored (a replaced anchor or a merge would invalidate
 
 ## AR-67: Access Control and Unchanged Behaviour (added 2026-10-18 — Epic 13)
 Every new request needs the same login as the rest of the API (NFR-AB-6). Nothing here changes categorization, recategorization, recurring payments, the existing dashboards, exports or any transaction (NFR-AB-8): the only writes are to accounts, anchors, account keys and statement sections, by the four actions above. **Traces to**: NFR-AB-6, NFR-AB-8.
+
+## AR-68: A Setting Value Affects Only Its Own Setting (added 2026-12-10 — security fix, release 1.4.3)
+The override file is `NAME=value` lines, is read with variable expansion, and takes precedence over the environment (AR-32). So before anything is written (AR-33), a value of any type is refused (the existing `invalid_setting_value` error) if it holds a line break or any other non-printable character, contains `${`, begins with a quotation mark (spaces before it ignored), or has a `#` after white space. Reading the file for display does not expand variables. **Traces to**: NFR-CAS-2.

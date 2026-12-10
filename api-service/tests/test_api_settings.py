@@ -1,4 +1,7 @@
 from datetime import UTC
+from pathlib import Path
+
+import pytest
 
 
 class TestListSettingsApi:
@@ -95,6 +98,27 @@ class TestUpdateSettingApi:
 
         get_response = client.get("/settings/similarity_threshold", headers=auth_headers)
         assert get_response.json()["isOverridden"] is False  # untouched
+
+    @pytest.mark.parametrize(
+        "value",
+        ["x\nSIMILARITY_THRESHOLD=1", "${HOME}", "'x"],
+        ids=["a second line", "a variable reference", "an opening quote"],
+    )
+    def test_a_value_that_would_reach_other_settings_is_refused_and_nothing_is_written(
+        self, client, auth_headers, settings_override_path, value
+    ):
+        response = client.put("/settings/openrouter_model", json={"value": value}, headers=auth_headers)
+        assert response.status_code == 400
+        assert response.json()["error"] == "invalid_setting_value"
+        assert not Path(settings_override_path).exists()
+
+    def test_reading_never_expands_a_variable_already_in_the_file(
+        self, client, auth_headers, settings_override_path, monkeypatch
+    ):
+        monkeypatch.setenv("SETTINGS_TEST_VARIABLE", "from-the-environment")
+        Path(settings_override_path).write_text("OPENROUTER_MODEL=${SETTINGS_TEST_VARIABLE}\n")
+        response = client.get("/settings/openrouter_model", headers=auth_headers)
+        assert response.json()["value"] == "${SETTINGS_TEST_VARIABLE}"
 
     def test_unknown_setting_returns_404(self, client, auth_headers, settings_override_path):
         response = client.put("/settings/jwt_secret", json={"value": "hacked"}, headers=auth_headers)

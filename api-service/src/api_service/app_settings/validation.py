@@ -11,6 +11,26 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from api_service.app_settings.catalog import SettingSpec
 
 _CURRENCY_CODE_RE = re.compile(r"^[A-Z]{3}$")
+_COMMENT_RE = re.compile(r"\s#")
+
+
+def check_storable(value: str) -> str | None:
+    """Returns an error message, or None if the value can be saved without affecting anything but its own setting.
+
+    The settings-override file is `NAME=value` lines, written without quoting, loaded with variable expansion, and it
+    takes precedence over the process environment (AR-32). So a value must stay on its own line, must not refer to a
+    variable, must not open a quotation, and must not contain what the loader reads as a comment. Anything else could
+    change, expose or damage settings other than the one being written.
+    """
+    if not value.isprintable():
+        return "must be a single line, without tabs or other control characters"
+    if "${" in value:
+        return "must not contain '${'"
+    if value.lstrip().startswith(("'", '"')):
+        return "must not begin with a quotation mark"
+    if _COMMENT_RE.search(value):
+        return "must not contain a '#' after a space"
+    return None
 
 
 def _is_well_formed_url(value: str) -> bool:
@@ -63,6 +83,10 @@ def validate_format(spec: SettingSpec, value: str) -> str | None:
 def parse_and_validate(spec: SettingSpec, raw_value: str) -> tuple[object | None, str | None]:
     """Returns (parsed_value, error_message) -- exactly one is None. parsed_value's
     type matches spec.type (float/int/str)."""
+    unstorable = check_storable(raw_value)
+    if unstorable is not None:
+        return None, unstorable
+
     if spec.type == "float":
         try:
             parsed = float(raw_value)

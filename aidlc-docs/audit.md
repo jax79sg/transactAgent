@@ -4527,3 +4527,11 @@ These two accounts are listed together on one statement, so they are different a
 **Context**: Issue #79 closed; nothing in the app or data changed.
 
 ---
+
+## Security Fix: Setting Values (release 1.4.3)
+**Timestamp**: 2026-12-10T03:06:32Z
+**User Input**: "fix it."
+**AI Response**: "Said in answer to a report of a security problem in the Settings page found during the penetration test. Fixed on branch fix/validate-setting-values from main: setting values are checked before they are saved (business rule AR-68) and the saved file is no longer variable-expanded when displayed. API Service tests pass (874); lint and guide check pass. Release 1.4.3 prepared on the pull request. Not merged, tagged or deployed."
+**Context**: Out-of-band security fix; Construction, API Service.
+
+---
