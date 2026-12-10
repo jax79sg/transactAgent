@@ -4830,3 +4830,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U2 Baseline suite, Code Generation Part 1 approved; Part 2 starting. No Docker use and no full run is covered by this approval.
 
 ---
+
+## U2 Baseline Suite: Code Generation Parts A and B Complete; Owner Stop 1
+**Timestamp**: 2026-12-10T02:01:48Z
+**User Input**: (none new)
+**AI Response**: "Executed Steps 1 to 21 of the plan. Part A: the kit (caps, outcomes, catalogue, guarded client, token forging, read-only database oracle, stub extension, browser page, payloads, patterns, sweeps, results, pytest plugin) and the orchestrator's suite phase. Part B: 139 penetration tests in twelve modules (169 cases), a polarity check that runs 94 of them against a secure and a weak stand-in application, the rule-coverage meta-test extended to all 148 U2 rules, the README section and the code summary. 1559 harness tests pass; the schema is in step; the leak check is clean. The file-reading penetration tests were run against the repository and the database-free ones against the real API code in-process (no database, no network, nothing live); none errored. Nothing has run in Docker and the live stack was not touched. Differences from the design are listed in the code summary. One change from the plan's download statement: uv 0.13.0 already installed elsewhere on the Mac was used instead of the cleared scratch copy; nothing beyond psycopg, psycopg-binary and the ASVS chapters was downloaded. Asked for the owner's yes and live-stack-quiet confirmation for the first full local run (Step 22)."
+**Context**: Construction, U2 Baseline suite, Code Generation Part 2, Owner Stop 1 (approval prompt: "Run it? Please confirm the live stack is quiet.").
+
+---
