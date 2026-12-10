@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="guide-version" content="1.4.2">
+<meta name="guide-version" content="1.4.3">
 <title>Bank Transaction Insights — User Guide</title>
 <style>
   :root {
@@ -392,7 +392,7 @@
 <div class="page">
   <div class="cover">
     <p class="eyebrow">User Guide</p>
-    <!--version-banner--><p class="version-banner">Guide for <strong>version 1.4.2</strong>, the latest release. <a href="releases.html">All versions</a></p><!--/version-banner-->
+    <!--version-banner--><p class="version-banner">Guide for <strong>version 1.4.3</strong>, the latest release. <a href="releases.html">All versions</a></p><!--/version-banner-->
     <h1>Bank Transaction Insights</h1>
     <p class="lede">Turn a folder of bank statement PDFs into categorized transactions, spending charts, and plain-English answers about your own money — with a nightly backup running quietly in the background.</p>
     <div class="project-note">
@@ -469,7 +469,7 @@
           <li><strong>Dashboard</strong> — an amber number counts recurring payments that need attention: due soon, overdue, a charge waiting for your approval, or newly detected ones.</li>
           <li><strong>Review</strong> — an amber number counts category decisions waiting for you (suggested corrections and disagreements); a violet number counts probable duplicate statements waiting for your decision.</li>
           <li>The <strong>dot</strong> beside the theme button pulses green, with "Ingestion run in progress", while a run or a re-categorization is working. Click it to see the most recent finished jobs.</li>
-          <li><strong>v1.4.2</strong> is the release you are running — click it to open the About card in Settings. <a href="#releases">More on releases</a>.</li>
+          <li><strong>v1.4.3</strong> is the release you are running — click it to open the About card in Settings. <a href="#releases">More on releases</a>.</li>
           <li><strong>Light / Dark</strong> switches the colours. The first time, it follows your device's setting; after that, your choice is remembered in this browser.</li>
         </ul>
 
@@ -787,7 +787,7 @@
       <section class="feature" id="releases">
         <p class="kicker">11 · Which version?</p>
         <h2>Releases</h2>
-        <p class="dek">The app has a release number, written MAJOR.MINOR.PATCH. This guide is for version <strong>1.4.2</strong>, and every release keeps its own copy of the guide.</p>
+        <p class="dek">The app has a release number, written MAJOR.MINOR.PATCH. This guide is for version <strong>1.4.3</strong>, and every release keeps its own copy of the guide.</p>
 
         <ul class="feature-list">
           <li>The number is shown on the sign-in screen, in the top bar of every page and in <strong>Settings → About this release</strong>, which also links to the guide for exactly that version.</li>
@@ -795,18 +795,18 @@
           <li>If the interface and the server report different releases, Settings says so — rebuild and restart both so they match.</li>
         </ul>
 
-        <h3>What's new in 1.4.2</h3>
+        <h3>What's new in 1.4.3</h3>
         <ul class="feature-list">
-          <li><strong>Two pockets with nearly the same name are no longer merged.</strong> When a statement holds two pockets whose names differ only in capital letters, the first reading sometimes gave both the same name, so they became one account with one of the two closing balances lost. A reading like that is now not used: the statement is read again with a stronger model, and if that still fails the file is marked <code>failed</code> with the reason and read again on the next run. See <a href="#ingestion">Ingestion</a>.</li>
-          <li><strong>When you upgrade</strong>, nothing needs to be done: there is no database change. A statement already stored with two pockets merged stays as it is until it is read again.</li>
+          <li><strong>Security fix: values typed in Settings are checked more strictly.</strong> A value must be a single line of ordinary text. It is refused if it contains <code>${</code>, begins with a quotation mark, or has a <code>#</code> after a space.</li>
+          <li><strong>Please upgrade soon.</strong> There is no database change. Afterwards, check that the saved settings file lists only settings you changed yourself: <code>docker exec transactagent-api cat /config/overrides/settings.env</code></li>
         </ul>
 
         <h3>Earlier releases</h3>
-        <p class="dek"><strong>1.4.1</strong> read each named savings pocket (GXS Bank&rsquo;s Boost Pockets, for example) as an account of its own. <strong>1.4.0</strong> listed what the Drive scan does not read, with a reason for each item, and stopped counting statements with no activity as failures. <strong>1.3.0</strong> added the <strong>Account</strong> filter and column to <a href="#transactions">Transactions</a>, account types beside account names, a notice for possible duplicate accounts, and a message in Settings when the Google Drive connection has expired. <strong>1.2.2</strong> added a <strong>Change balance</strong> button to the Balances table, with the form starting from the current amount and date. <strong>1.2.1</strong> stopped reloading a page from signing you out. <strong>1.2.0</strong> added the <a href="#overview">Balances</a> tab to the Dashboard: your balance in each savings or current account on any date, worked out from one balance you tell the app. <strong>1.1.1</strong> made the Review page's suggested corrections sortable by Description, Current category and Proposed category. <strong>1.1.0</strong> added the <a href="#costs">Costs</a> page and the Model Costs prices in Settings, and made Transactions sortable by Description and by Converted (SGD). <strong>1.0.0</strong>, the first numbered release, added probable duplicate statements, the reworked recurring payments, sorting, dark mode, the activity indicator, Gemini as an option for categorization and embeddings, and release numbers with a guide for every release. Their guides are kept as they were: see the <a href="https://jax79sg.github.io/transactAgent/releases.html">list of all releases</a>.</p>
+        <p class="dek"><strong>1.4.2</strong> stopped two savings pockets with nearly the same name being merged into one account. <strong>1.4.1</strong> read each named savings pocket (GXS Bank&rsquo;s Boost Pockets, for example) as an account of its own. <strong>1.4.0</strong> listed what the Drive scan does not read, with a reason for each item, and stopped counting statements with no activity as failures. <strong>1.3.0</strong> added the <strong>Account</strong> filter and column to <a href="#transactions">Transactions</a>, account types beside account names, a notice for possible duplicate accounts, and a message in Settings when the Google Drive connection has expired. <strong>1.2.2</strong> added a <strong>Change balance</strong> button to the Balances table, with the form starting from the current amount and date. <strong>1.2.1</strong> stopped reloading a page from signing you out. <strong>1.2.0</strong> added the <a href="#overview">Balances</a> tab to the Dashboard: your balance in each savings or current account on any date, worked out from one balance you tell the app. <strong>1.1.1</strong> made the Review page's suggested corrections sortable by Description, Current category and Proposed category. <strong>1.1.0</strong> added the <a href="#costs">Costs</a> page and the Model Costs prices in Settings, and made Transactions sortable by Description and by Converted (SGD). <strong>1.0.0</strong>, the first numbered release, added probable duplicate statements, the reworked recurring payments, sorting, dark mode, the activity indicator, Gemini as an option for categorization and embeddings, and release numbers with a guide for every release. Their guides are kept as they were: see the <a href="https://jax79sg.github.io/transactAgent/releases.html">list of all releases</a>.</p>
       </section>
 
       <footer class="manual-footer">
-        Bank Transaction Insights — User Guide, version 1.4.2. Screenshots use sample data for illustration. A learning project by jax79sg, made largely with Claude Code (Claude Opus and Sonnet).
+        Bank Transaction Insights — User Guide, version 1.4.3. Screenshots use sample data for illustration. A learning project by jax79sg, made largely with Claude Code (Claude Opus and Sonnet).
       </footer>
     </div>
   </div>

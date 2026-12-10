@@ -2,6 +2,7 @@
 
 
 import pytest
+from dotenv import dotenv_values, set_key
 
 from api_service.app_settings.catalog import SETTINGS_BY_NAME
 from api_service.app_settings.validation import check_cross_field, parse_and_validate
@@ -334,3 +335,50 @@ class TestBalancesSettings:
         fields = Settings.model_fields
         assert fields["reporting_time_zone"].default == SETTINGS_BY_NAME["reporting_time_zone"].default
         assert fields["balance_mismatch_tolerance"].default == Decimal("0.00")
+
+
+TEXT_SETTINGS = sorted(name for name, spec in SETTINGS_BY_NAME.items() if spec.type == "string")
+#: Values that would not be read back from the override file as typed.
+UNSTORABLE = {
+    "a second line": "value\nSIMILARITY_THRESHOLD=1",
+    "a Windows line ending": "value\r\nSIMILARITY_THRESHOLD=1",
+    "a Unicode line separator": "value" + chr(0x2028) + "x",
+    "a tab": "value\tx",
+    "a NUL": "value\x00x",
+    "a variable reference": "${HOME}",
+    "a variable reference inside": "http://host/${HOME}",
+    "an opening single quote": "'value",
+    "an opening double quote": '  "value',
+    "a comment": "value #rest",
+}
+
+
+class TestValuesThatCannotBeStoredAsTyped:
+    @pytest.mark.parametrize("value", UNSTORABLE.values(), ids=UNSTORABLE.keys())
+    @pytest.mark.parametrize("name", TEXT_SETTINGS)
+    def test_every_text_setting_refuses_it(self, name, value):
+        parsed, error = parse_and_validate(SETTINGS_BY_NAME[name], value)
+        assert parsed is None
+        assert error
+
+    def test_a_number_followed_by_a_line_break_is_refused(self):
+        parsed, error = parse_and_validate(SETTINGS_BY_NAME["similarity_threshold"], "90\n")
+        assert parsed is None
+        assert "single line" in error
+
+    @pytest.mark.parametrize(
+        "value", ["openrouter/free", "gemma 4 26b", "a#b", "pay $5", "it's", 'say "hi"', "ends\\", "x=y", "héllo"]
+    )
+    def test_what_is_accepted_is_read_back_exactly_and_adds_nothing_else(self, tmp_path, value):
+        parsed, error = parse_and_validate(SETTINGS_BY_NAME["openrouter_model"], value)
+        assert error is None
+        target = str(tmp_path / "settings.env")
+        set_key(target, "OPENROUTER_MODEL", str(parsed), quote_mode="never")
+        set_key(target, "SIMILARITY_THRESHOLD", "85.0", quote_mode="never")
+        assert dict(dotenv_values(target)) == {"OPENROUTER_MODEL": value, "SIMILARITY_THRESHOLD": "85.0"}
+
+    def test_every_default_is_still_accepted(self):
+        for spec in SETTINGS_BY_NAME.values():
+            _, error = parse_and_validate(spec, str(spec.default))
+            assert error is None, spec.name
+

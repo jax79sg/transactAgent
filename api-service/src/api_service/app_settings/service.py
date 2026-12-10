@@ -25,7 +25,9 @@ _ENV_KEY = lambda name: name.upper()  # noqa: E731 -- matches config.py's env va
 
 
 def _override_values() -> dict[str, str | None]:
-    return dict(dotenv_values(SETTINGS_OVERRIDE_FILE))
+    # No variable expansion: this is what the Settings page shows, and it must never resolve a name to the value of
+    # something in the process environment.
+    return dict(dotenv_values(SETTINGS_OVERRIDE_FILE, interpolate=False))
 
 
 def _effective_value_str(spec: SettingSpec, overrides: dict[str, str | None]) -> tuple[str, bool]:

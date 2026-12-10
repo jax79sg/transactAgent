@@ -1,5 +1,10 @@
 [
   {
+    "version": "1.4.3",
+    "date": "2026-12-10",
+    "summary": "Security fix: stricter checks on values typed in Settings"
+  },
+  {
     "version": "1.4.2",
     "date": "2026-12-05",
     "summary": "Two pockets whose names differ only in case are no longer merged: such a reading is read again with a stronger model, else failed"
