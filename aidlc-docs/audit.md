@@ -4854,3 +4854,11 @@ Most of these are Paynow payments in Singapore, which is rather common. ANd they
 **Context**: Construction, U2 Baseline suite, Step 22 (approval prompt: "OK to download playwright 1.65.3 and greenlet (about 54 MB) into the runner image, and to run again? Please confirm the live stack is still quiet.").
 
 ---
+
+## U2 Baseline Suite: Playwright Download and Second Run Approved
+**Timestamp**: 2026-12-10T02:35:13Z
+**User Input**: "yes"
+**AI Response**: "Read as yes to both parts of the question: download playwright 1.65.3 and greenlet into the runner image, and run again with the live stack still quiet. It covers this one run. Applying the fix, checking it with a build of the runner alone, then running."
+**Context**: Construction, U2 Baseline suite, Step 22 (attempt 2).
+
+---
